@@ -113,7 +113,7 @@ html{background:#000;min-height:100%}body{background:transparent;min-height:100v
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-16';
+const VER='2026-12-18-17';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -436,15 +436,15 @@ let drag=null;const gest={ptrs:new Map(),multi:false,moved:false,start:null,last
 function vbZoomPan(midPrev,midNow,factor){const sv=$('#psvg');if(!sv||!R.drawVB)return;const rc=sv.getBoundingClientRect();const v=R.drawVB;const asp=v[3]/v[2];
   const s=Math.max(v[2]/rc.width,v[3]/rc.height);const wx=v[0]+(midPrev[0]-rc.left)*s-(rc.width*s-v[2])/2,wy=v[1]+(midPrev[1]-rc.top)*s-(rc.height*s-v[3])/2;
   const nw=Math.min(20000,Math.max(120,v[2]*factor)),nh=nw*asp;const ns=Math.max(nw/rc.width,nh/rc.height);
-  R.userZoom=true;R.drawVB=[wx-(midNow[0]-rc.left)*ns+(rc.width*ns-nw)/2,wy-(midNow[1]-rc.top)*ns+(rc.height*ns-nh)/2,nw,nh];const r=getRoom();if(r)sv.outerHTML=planSVG(r,{interactive:1,id:'psvg',draw:true})}
+  R.userZoom=true;R.drawVB=[wx-(midNow[0]-rc.left)*ns+(rc.width*ns-nw)/2,wy-(midNow[1]-rc.top)*ns+(rc.height*ns-nh)/2,nw,nh];sv.setAttribute('viewBox',R.drawVB.join(' '))}
 document.addEventListener('pointermove',e=>{if(!R.drawing||!gest.ptrs.has(e.pointerId))return;const prev=gest.ptrs.get(e.pointerId);gest.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   if(gest.ptrs.size>=2){const [a,b]=[...gest.ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(gest.last){vbZoomPan(gest.last.m,m,gest.last.d/d)}gest.last={d,m};gest.multi=true}
   else if(!gest.multi){if(Math.hypot(e.clientX-gest.start[0],e.clientY-gest.start[1])>10)gest.moved=true;if(gest.moved)vbZoomPan(prev,[e.clientX,e.clientY],1)}});
 const gestEnd=e=>{if(!R.drawing||!gest.ptrs.has(e.pointerId))return;gest.ptrs.delete(e.pointerId);gest.last=null;
-  if(gest.ptrs.size===0){if(!gest.multi&&!gest.moved&&e.type==='pointerup'&&e.target.closest&&e.target.closest('#psvg')){const p=svgPt(e);if(p){if(document.activeElement&&document.activeElement.id==='dlen')document.activeElement.blur();R.drawPts=R.drawPts||[];R.drawPts.push(snapDraw(p));R.drawEdit=R.drawPts.length>1?R.drawPts.length-1:null;R.focusLen=true;render()}}gest.multi=false;gest.moved=false}};
+  if(gest.ptrs.size===0){if((gest.multi||gest.moved)){const r=getRoom(),sv=$('#psvg');if(r&&sv)sv.outerHTML=planSVG(r,{interactive:1,id:'psvg',draw:true})}else if(e.type==='pointerup'&&gest.onSvg){const p=svgPt(e);if(p){if(document.activeElement&&document.activeElement.id==='dlen')document.activeElement.blur();R.drawPts=R.drawPts||[];R.drawPts.push(snapDraw(p));R.drawEdit=R.drawPts.length>1?R.drawPts.length-1:null;R.focusLen=true;render()}}gest.multi=false;gest.moved=false}};
 document.addEventListener('pointerup',gestEnd);document.addEventListener('pointercancel',gestEnd);
 document.addEventListener('pointerdown',e=>{if(R.view!=='room')return;const sv=e.target.closest('#psvg');if(!sv)return;const r=getRoom();const p=svgPt(e);if(!p)return;
-  if(R.drawing){gest.ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(gest.ptrs.size===1){gest.start=[e.clientX,e.clientY];gest.multi=false;gest.moved=false}else{gest.multi=true;gest.last=null}return}
+  if(R.drawing){if(e.isPrimary||!gest.ptrs.size){gest.ptrs.clear();gest.start=[e.clientX,e.clientY];gest.multi=false;gest.moved=false;gest.last=null;gest.t0=Date.now();gest.onSvg=!!(e.target.closest&&e.target.closest('#psvg'))}else{gest.multi=true;gest.last=null}gest.ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(gest.onSvg)e.preventDefault();return}
   if((R.rtool||'shape')!=='items')return;const hit=e.target.closest('[data-it]');
   if(hit){const k=+hit.dataset.it;R.selIt=k;const it=r.items[k];drag={k,ox:p[0]-it.x,oy:p[1]-it.y,moved:false,start:p};render();return}
   const t=R.itemT||'spot';r.items=r.items||[];
