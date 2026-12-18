@@ -117,7 +117,7 @@ html{background:#000;min-height:100%}body{background:transparent;min-height:100v
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-20';
+const VER='2026-12-18-21';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -157,7 +157,7 @@ const gh=(repo,path,opt={})=>fetch(API+repo+'/contents/'+path,{...opt,headers:{A
 async function ghGet(repo,path){const r=await gh(repo,path);if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status);const j=await r.json();return{sha:j.sha,text:dec.decode(ub64(j.content))}}
 async function ghPut(repo,path,text,sha,msg){const r=await gh(repo,path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg||'update',content:b64(enc.encode(text)),...(sha?{sha}:{})})});if(r.status===409||r.status===422)return{conflict:true};if(!r.ok)throw new Error('GitHub '+r.status);const j=await r.json();return{sha:j.content.sha}}
 async function loadCfg(){try{const r=await fetch('cfg.json?'+now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
-  try{const r=await fetch(API+APP_REPO+'/contents/cfg.json',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(r.ok){const j=await r.json();return JSON.parse(dec.decode(ub64(j.content)))}}catch(e){}return null}
+  try{const r=await fetch(API+APP_REPO+'/contents/cfg.json',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(r.ok){const j=await r.json();const c=JSON.parse(dec.decode(ub64(j.content)));try{localStorage.setItem('st-cfg',JSON.stringify(c))}catch(e){}return c}}catch(e){}try{const c=localStorage.getItem('st-cfg');if(c)return JSON.parse(c)}catch(e){}return null}
 
 // ===== data & sync =====
 let D=null,syncState='',saveT=null,dirty=false;
@@ -167,17 +167,20 @@ function merge(a,b){ // a local, b remote
   for(const k of['objects','zps']){const m={};[...b[k],...a[k]].forEach(x=>{if(!m[x.id]||(x.upd||0)>(m[x.id].upd||0))m[x.id]=x});o[k]=Object.values(m).filter(x=>!o.del[x.id]||o.del[x.id]<(x.upd||0))}
   o.upd=Math.max(a.upd||0,b.upd||0);return o}
 async function saveLocal(){if(!KEY)return;const s=await seal(KEY,JSON.stringify(D));ls.set('st-cache',JSON.stringify(s))}
-function touch(){D.upd=now();dirty=true;saveLocal();clearTimeout(saveT);saveT=setTimeout(push,1200);setSync('Зберігаю…')}
+function touch(){D.upd=now();dirty=true;ls.set('st-dirty','1');saveLocal();clearTimeout(saveT);saveT=setTimeout(push,1200);setSync('Зберігаю…')}
 async function push(){if(!dirty||!TOKEN)return;dirty=false;
   try{const s=await seal(KEY,JSON.stringify(D));let r=await ghPut(DATA_REPO,'data.json',JSON.stringify(s),SHA,'Оновлення даних');
     if(r.conflict){await pull(true);const s2=await seal(KEY,JSON.stringify(D));r=await ghPut(DATA_REPO,'data.json',JSON.stringify(s2),SHA,'Оновлення даних')}
-    if(r.sha){SHA=r.sha;setSync('Збережено в GitHub')}else{dirty=true;setSync('Не збережено — повторю');saveT=setTimeout(push,5000)}}
+    if(r.sha){SHA=r.sha;if(!dirty)ls.del('st-dirty');setSync('Збережено в GitHub')}else{dirty=true;setSync('Не збережено — повторю');saveT=setTimeout(push,5000)}}
   catch(e){dirty=true;setSync('Офлайн — збережено на пристрої');saveT=setTimeout(push,15000)}}
 async function pull(quiet){try{const f=await ghGet(DATA_REPO,'data.json');if(!f){SHA=null;return false}SHA=f.sha;const remote=JSON.parse(await open_(KEY,JSON.parse(f.text)));D=D?merge(D,remote):remote;await saveLocal();if(!quiet){setSync('Синхронізовано');render()}return true}
   catch(e){if(!quiet)setSync('Офлайн');return false}}
 const sKind=t=>/Збережено|Синхронізовано/.test(t)?'ok':/Зберігаю|Синхронізую|Завантажую/.test(t)?'busy':/Офлайн|Не збережено/.test(t)?'warn':'ok';
 function syncDot(){const k=sKind(syncState);return `<button class="sdot ${k}" id="sdot" data-sdot="1" aria-label="${esc(syncState||'Стан синхронізації')}">${k==='ok'?'<svg viewBox="0 0 16 16"><path d="M4.2 8.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':k==='warn'?'!':''}</button>`}
 function setSync(t){syncState=t;document.querySelectorAll('#sync').forEach(e=>e.textContent=t);const p=$('#pn .note');if(p)p.textContent=t;const d=$('#sdot');if(d)d.outerHTML=syncDot()}
+addEventListener('online',()=>{if(KEY){if(dirty||ls.get('st-dirty')){dirty=true;pull(true).then(()=>push())}else pull()}});
+addEventListener('offline',()=>setSync('Офлайн — збережено на пристрої'));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)push()}else if(KEY&&!dirty)pull()});
 
 // ===== auth =====
@@ -186,7 +189,7 @@ async function boot(){CFG=await loadCfg();const raw=ls.get('st-key');
   if(CFG&&raw){try{KEY=await keyOf(ub64(raw));TOKEN=await open_(KEY,CFG.tok);await afterLogin();return}catch(e){ls.del('st-key')}}
   CFG?loginView():setupView()}
 async function afterLogin(){const c=ls.get('st-cache');if(c){try{D=JSON.parse(await open_(KEY,JSON.parse(c)))}catch(e){D=null}}
-  if(D){render();pull()}else{setSync('Завантажую…');const ok=await pull(true);if(!ok&&!D){D=defaults();dirty=true;push()}setSync(ok?'Синхронізовано':syncState);render()}}
+  if(D){render();pull().then(ok=>{if(ok&&ls.get('st-dirty')){dirty=true;push()}else if(!ok&&ls.get('st-dirty')){dirty=true;setSync('Офлайн — збережено на пристрої')}})}else{setSync('Завантажую…');const ok=await pull(true);if(!ok&&!D){D=defaults();dirty=true;push()}setSync(ok?'Синхронізовано':syncState);render()}}
 function loginView(err){$('#app').innerHTML=`<div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Прорахунок об'єктів і клієнти</p>
  <form id="lf"><div class="grp"><div class="row"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus></div></div><button class="btn">Увійти</button><div class="err" id="er">${esc(err||'')}</div></form></div>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Перевіряю…';try{const raw=await deriveRaw($('#pw').value,ub64(CFG.salt));KEY=await keyOf(raw);TOKEN=await open_(KEY,CFG.tok);ls.set('st-key',b64(raw));await afterLogin()}catch(x){KEY=null;$('#er').textContent='Невірний пароль'}}}
