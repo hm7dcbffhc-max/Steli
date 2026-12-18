@@ -80,6 +80,7 @@ input[type=date]{color-scheme:dark}select{color-scheme:dark}
 <div id="sheet"></div>
 <script>
 {
+const VER='2026-12-18-3';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -310,6 +311,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   } else return;
   render();if(d.tab||d.open||d.go||d.openobj)scrollTo(0,0)});
 document.addEventListener('input',e=>{if(e.target.id==='srch'){R.q=e.target.value;const pos=e.target.selectionStart;render();const s=$('#srch');s.focus();s.setSelectionRange(pos,pos)}});
+async function checkUpd(){try{const r=await fetch('./?u='+Date.now(),{cache:'no-store'});const h=await r.text();const m=h.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!dirty)location.replace('./?v='+m[1])}catch(e){}}
+addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});setTimeout(checkUpd,1500);
 boot();
 }
 </script>
