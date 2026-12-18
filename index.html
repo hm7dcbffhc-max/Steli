@@ -21,7 +21,7 @@ input,select,textarea{font:inherit;font-size:17px;color:inherit;background:none;
 <body>
 <style>
 .wrap{max-width:720px;margin:auto;padding:0 16px 16px}
-.nav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -16px;padding:env(safe-area-inset-top) 8px 0;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.nav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 10px) 8px 6px;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
 .nav .bk{color:var(--blue);display:flex;align-items:center;gap:4px;font-size:17px;min-height:44px;padding:0 8px}
 .nav .bk::before{content:"";width:11px;height:11px;border-left:3px solid var(--blue);border-bottom:3px solid var(--blue);transform:rotate(45deg);border-radius:2px;margin-right:2px}
 .nav .act{color:var(--blue);font-size:17px;min-height:44px;padding:0 8px}
@@ -59,14 +59,17 @@ h1{font-size:34px;line-height:41px;font-weight:700;margin:2px 0 6px;letter-spaci
 .del{color:var(--red);font-size:15px;min-width:28px;min-height:44px}
 .in{background:var(--card);border-radius:10px}.in .row input,.in .row select,.in .row textarea{text-align:right;color:var(--mut)}.in .row textarea{text-align:left;color:var(--ink)}
 input[type=date]{color-scheme:dark}select{color-scheme:dark}
-.bgfx{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 0% 0%,rgba(94,92,230,.32),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(10,132,255,.22),transparent 60%),#000}
-body{background:transparent;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.bgfx{position:fixed;top:0;left:0;right:0;bottom:-200px;z-index:-1;background:radial-gradient(120% 60% at 0% 0%,rgba(94,92,230,.32),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(10,132,255,.22),transparent 60%),#000}
+html{background:#000;min-height:100%}body{background:transparent;min-height:100vh;min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .nav{display:grid!important;grid-template-columns:1fr auto 1fr}.nav>:last-child{justify-self:end}.nav .mid{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}.nav.sc .mid{opacity:1}.nav{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .2s}.nav.sc{background:rgba(22,22,24,.78)!important;backdrop-filter:saturate(180%) blur(20px)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;box-shadow:0 .33px 0 var(--sep)}
 .mb{width:44px;height:44px;display:grid;place-items:center;color:var(--blue)}.mb svg{width:24px;height:24px}
 .cap{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 14px;border-radius:99px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff!important;font-weight:600;font-size:15px;margin:5px 8px}
 .cap.or{background:linear-gradient(135deg,#ff9f0a,#ff6b0a)}.cap.gr{background:linear-gradient(135deg,#30d158,#0fb5ae)}
-.drawer{position:fixed;inset:0;z-index:20;pointer-events:none}.drawer .sh{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .25s}.drawer .pn{position:absolute;top:0;bottom:0;left:0;width:min(82vw,320px);background:#1c1c1e;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.5)}
-.drawer.op{pointer-events:auto}.drawer.op .sh{opacity:1}.drawer.op .pn{transform:none}
+.drawer{position:fixed;inset:0;z-index:20;pointer-events:none}.drawer .sh{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .38s ease}.drawer .pn{position:absolute;top:0;bottom:0;left:0;width:min(82vw,320px);background:#1c1c1e;transform:translateX(-100%);transition:transform .42s cubic-bezier(.32,.72,0,1);will-change:transform;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+.drawer.drag .pn,.drawer.drag .sh{transition:none}.drawer.op{pointer-events:auto}
+.wrap{transition:transform .42s cubic-bezier(.32,.72,0,1),filter .42s}.drw-open .wrap{transform:translateX(24px) scale(.97);filter:brightness(.8)}
+@keyframes pin{from{transform:translateX(30%);opacity:.3}to{transform:none;opacity:1}}@keyframes pback{from{transform:translateX(-18%);opacity:.3}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.anim-in{animation:pin .38s cubic-bezier(.32,.72,0,1)}.anim-back{animation:pback .34s cubic-bezier(.32,.72,0,1)}.anim-fade{animation:fade .3s ease}.drawer.op .sh{opacity:1}.drawer.op .pn{transform:none}
 .pn h2{font-size:28px;font-weight:700;margin:8px 8px 14px;display:flex;align-items:center;gap:10px}.pn h2 .ico{width:36px;height:36px;border-radius:9px;font-size:20px}
 .pn .grp{background:#2c2c2e;margin-bottom:18px}.pn .row.on{background:rgba(10,132,255,.22)}.pn .row .v{color:var(--mut)}
 .pn .lbl{font-size:13px;color:var(--mut);text-transform:uppercase;margin:0 10px 6px}
@@ -90,11 +93,10 @@ body{background:transparent;padding-bottom:calc(24px + env(safe-area-inset-botto
 .ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
 </style>
 <div class="bgfx"></div><div class="drawer" id="drw"><div class="sh" data-dclose="1"></div><div class="pn" id="pn"></div></div><div class="wrap" id="app"><div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Завантаження…</p></div></div>
-<nav class="tabbar" id="tabs" hidden></nav>
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-4';
+const VER='2026-12-18-5';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -161,10 +163,10 @@ async function boot(){CFG=await loadCfg();const raw=ls.get('st-key');
   CFG?loginView():setupView()}
 async function afterLogin(){const c=ls.get('st-cache');if(c){try{D=JSON.parse(await open_(KEY,JSON.parse(c)))}catch(e){D=null}}
   if(D){render();pull()}else{setSync('Завантажую…');const ok=await pull(true);if(!ok&&!D){D=defaults();dirty=true;push()}setSync(ok?'Синхронізовано':syncState);render()}}
-function loginView(err){$('#tabs').hidden=true;$('#app').innerHTML=`<div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Прорахунок об'єктів і клієнти</p>
+function loginView(err){$('#app').innerHTML=`<div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Прорахунок об'єктів і клієнти</p>
  <form id="lf"><div class="grp"><div class="row"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus></div></div><button class="btn">Увійти</button><div class="err" id="er">${esc(err||'')}</div></form></div>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Перевіряю…';try{const raw=await deriveRaw($('#pw').value,ub64(CFG.salt));KEY=await keyOf(raw);TOKEN=await open_(KEY,CFG.tok);ls.set('st-key',b64(raw));await afterLogin()}catch(x){KEY=null;$('#er').textContent='Невірний пароль'}}}
-function setupView(){$('#tabs').hidden=true;$('#app').innerHTML=`<div class="login" style="margin-top:6vh"><div class="ic">▦</div><h1 style="font-size:28px">Перше налаштування</h1>
+function setupView(){$('#app').innerHTML=`<div class="login" style="margin-top:6vh"><div class="ic">▦</div><h1 style="font-size:28px">Перше налаштування</h1>
  <p class="sync">Робиться один раз. На інших пристроях потім — лише пароль.</p>
  <form id="sf"><div class="sec" style="margin-left:0;text-align:left">Ключ доступу GitHub (токен)</div><div class="grp"><div class="row"><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="none" spellcheck="false"></div></div>
  <div class="sec" style="margin-left:0;text-align:left">Придумайте пароль (від 8 символів)</div><div class="grp"><div class="row"><input id="p1" type="password" placeholder="Пароль" autocomplete="new-password"></div><div class="row"><input id="p2" type="password" placeholder="Ще раз" autocomplete="new-password"></div></div>
@@ -193,13 +195,13 @@ const ST={calc:['Розрахунок','st-calc'],work:['В роботі','st-wo
 // ===== router =====
 let R={tab:'obj',view:'list',id:null,seg:'works',filter:'all',q:'',set:'works',onlyFilled:false};
 const ICON={obj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',zp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>',stat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8L4.2 7A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
-function tabs(){drawer();return;$('#tabs').hidden=false;$('#tabs').innerHTML=[['obj','Об\'єкти'],['zp','ЗП'],['stat','Статистика'],['set','Налаштування']].map(([k,n])=>`<button data-tab="${k}" class="${R.tab===k?'on':''}">${ICON[k]}${n}</button>`).join('')}
+function tabs(){drawer();return;$('#tabs').innerHTML=[['obj','Об\'єкти'],['zp','ЗП'],['stat','Статистика'],['set','Налаштування']].map(([k,n])=>`<button data-tab="${k}" class="${R.tab===k?'on':''}">${ICON[k]}${n}</button>`).join('')}
 const MI={obj:['#0a84ff','⌂'],calc:['#409cff','✎'],work:['#ff9f0a','⚒'],done:['#30d158','✓'],zp:['#bf5af2','₴'],stat:['#ff375f','▤'],set:['#8e8e93','⚙']};
 function drawer(){const c=s=>D.objects.filter(o=>o.status===s).length;const it=(k,n,cnt,on)=>`<button class="row${on?' on':''}" data-nav="${k}"><span class="ico" style="background:${MI[k][0]}">${MI[k][1]}</span><div class="t">${n}</div>${cnt!==undefined?`<span class="v">${cnt}</span>`:''}</button>`;
   const f=R.tab==='obj'?R.filter:'';
   $('#pn').innerHTML=`<h2><span class="ico" style="background:linear-gradient(160deg,#5e5ce6,#0a84ff)">▦</span>Стелі</h2><div class="lbl">Об'єкти</div><div class="grp">${it('obj','Усі об\'єкти',D.objects.length,R.tab==='obj'&&f==='all')}${it('calc','Розрахунок',c('calc'),R.tab==='obj'&&f==='calc')}${it('work','В роботі',c('work'),R.tab==='obj'&&f==='work')}${it('done','Завершені',c('done'),R.tab==='obj'&&f==='done')}</div>
   <div class="lbl">Інструменти</div><div class="grp">${it('zp','ЗП монтажу',D.zps.length,R.tab==='zp')}${it('stat','Статистика',undefined,R.tab==='stat')}${it('set','Налаштування',undefined,R.tab==='set')}</div><p class="note" style="margin:0 10px">${esc(syncState)}</p>`}
-function openDrawer(v){$('#drw').classList.toggle('op',v)}
+function openDrawer(v){const d=$('#drw');d.classList.remove('drag');d.querySelector('.pn').style.transform='';d.querySelector('.sh').style.opacity='';d.classList.toggle('op',v);document.body.classList.toggle('drw-open',v&&innerWidth<900)}
 const MENU='<button class="mb" data-menu="1" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>';
 const head=(title,back,act)=>`<div class="nav" id="nv">${back?`<button class="bk" data-go="${back}">Назад</button>`:MENU}<span class="mid">${esc(title)}</span>${act||'<span></span>'}</div><h1 class="${title.length>22?'sm':''}">${esc(title)}</h1><div class="sync" id="sync">${esc(syncState)}</div>`;
 function render(){if(!D)return;tabs();const a=$('#app');let h='';
@@ -207,7 +209,7 @@ function render(){if(!D)return;tabs();const a=$('#app');let h='';
   else if(R.tab==='zp')h=R.view==='one'?zpView():zpList();
   else if(R.tab==='stat')h=statView();
   else h=setView();
-  a.innerHTML=h;a.querySelectorAll('[data-bind]').forEach(bindInput);onScroll()}
+  a.innerHTML=h;if(window._anim){a.classList.remove('anim-in','anim-back','anim-fade');void a.offsetWidth;a.classList.add(window._anim);window._anim=null}a.querySelectorAll('[data-bind]').forEach(bindInput);onScroll()}
 function onScroll(){const n=$('#nv'),h=$('#app h1');if(n&&h)n.classList.toggle('sc',h.getBoundingClientRect().bottom<60)}
 addEventListener('scroll',onScroll,{passive:true});
 const getObj=()=>D.objects.find(o=>o.id===R.id),getZp=()=>D.zps.find(o=>o.id===R.id);
@@ -303,11 +305,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.copy){try{await navigator.clipboard.writeText(window._txt);b.textContent='Скопійовано ✓'}catch(x){b.textContent='Виділіть текст і скопіюйте вручну'}return}
   if(d.menu){openDrawer(true);return}
   if(d.dclose){openDrawer(false);return}
-  if(d.nav){const k=d.nav;openDrawer(false);if(['obj','calc','work','done'].includes(k))R={...R,tab:'obj',view:'list',id:null,filter:k==='obj'?'all':k};else R={...R,tab:k,view:'list',id:null,onlyFilled:false};render();scrollTo(0,0);return}
+  if(d.nav){const k=d.nav;openDrawer(false);window._anim='anim-fade';if(['obj','calc','work','done'].includes(k))R={...R,tab:'obj',view:'list',id:null,filter:k==='obj'?'all':k};else R={...R,tab:k,view:'list',id:null,onlyFilled:false};render();scrollTo(0,0);return}
   if(d.tab){R={...R,tab:d.tab,view:'list',id:null,onlyFilled:false}}
-  else if(d.go){R.view='list';R.id=null}
+  else if(d.go){R.view='list';R.id=null;window._anim='anim-back'}
   else if(d.filter){R.filter=d.filter}
-  else if(d.open){R.view='one';R.id=d.open;R.seg='works';R.onlyFilled=false}
+  else if(d.open){R.view='one';R.id=d.open;R.seg='works';R.onlyFilled=false;window._anim='anim-in'}
   else if(d.openobj){R={...R,tab:'obj',view:'one',id:d.openobj,seg:'works'}}
   else if(d.seg){R.seg=d.seg}
   else if(d.set){R.set=d.set}
@@ -339,7 +341,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
 document.addEventListener('input',e=>{if(e.target.id==='srch'){R.q=e.target.value;const pos=e.target.selectionStart;render();const s=$('#srch');s.focus();s.setSelectionRange(pos,pos)}});
 async function checkUpd(){try{const r=await fetch('./?u='+Date.now(),{cache:'no-store'});const h=await r.text();const m=h.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!dirty)location.replace('./?v='+m[1])}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});setTimeout(checkUpd,1500);
-let sx=null;addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=(x<24&&KEY)?x:null},{passive:true});addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>60)openDrawer(true);sx=null},{passive:true});
+let sx=null,sy=0,mode=null,dw=0;const pnW=()=>$('#pn').offsetWidth;
+addEventListener('touchstart',e=>{if(!KEY||innerWidth>=900||$('#sheet').innerHTML)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;const op=$('#drw').classList.contains('op');
+  if(op||x<40){sx=x;sy=y;mode=null;dw=pnW()}else sx=null},{passive:true});
+addEventListener('touchmove',e=>{if(sx===null)return;const x=e.touches[0].clientX,dx=x-sx,dy=e.touches[0].clientY-sy;const d=$('#drw'),op=d.classList.contains('op');
+  if(!mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;mode=Math.abs(dx)>Math.abs(dy)*1.2?'h':'v';if(mode==='h')d.classList.add('drag','op')}
+  if(mode!=='h')return;let p=op&&!d._fromClosed?Math.min(0,dx):Math.min(0,dx-dw);if(!op)d._fromClosed=1;p=Math.max(-dw,p);d.querySelector('.pn').style.transform=`translateX(${p}px)`;d.querySelector('.sh').style.opacity=1+p/dw},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const d=$('#drw');if(mode==='h'){const dx=e.changedTouches[0].clientX-sx;const wasClosed=d._fromClosed;d._fromClosed=0;openDrawer(wasClosed?dx>dw*.3:dx>-dw*.3)}sx=null;mode=null},{passive:true});
 boot();
 }
 </script>
