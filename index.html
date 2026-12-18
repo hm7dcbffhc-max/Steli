@@ -59,6 +59,20 @@ h1{font-size:34px;line-height:41px;font-weight:700;margin:2px 0 6px;letter-spaci
 .del{color:var(--red);font-size:15px;min-width:28px;min-height:44px}
 .in{background:var(--card);border-radius:10px}.in .row input,.in .row select,.in .row textarea{text-align:right;color:var(--mut)}.in .row textarea{text-align:left;color:var(--ink)}
 input[type=date]{color-scheme:dark}select{color-scheme:dark}
+.bgfx{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 0% 0%,rgba(94,92,230,.32),transparent 60%),radial-gradient(90% 50% at 100% 0%,rgba(10,132,255,.22),transparent 60%),#000}
+body{background:transparent;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.nav{display:grid!important;grid-template-columns:1fr auto 1fr}.nav>:last-child{justify-self:end}.nav .mid{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}.nav.sc .mid{opacity:1}.nav{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .2s}.nav.sc{background:rgba(22,22,24,.78)!important;backdrop-filter:saturate(180%) blur(20px)!important;-webkit-backdrop-filter:saturate(180%) blur(20px)!important;box-shadow:0 .33px 0 var(--sep)}
+.mb{width:44px;height:44px;display:grid;place-items:center;color:var(--blue)}.mb svg{width:24px;height:24px}
+.cap{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 14px;border-radius:99px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff!important;font-weight:600;font-size:15px;margin:5px 8px}
+.cap.or{background:linear-gradient(135deg,#ff9f0a,#ff6b0a)}.cap.gr{background:linear-gradient(135deg,#30d158,#0fb5ae)}
+.drawer{position:fixed;inset:0;z-index:20;pointer-events:none}.drawer .sh{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .25s}.drawer .pn{position:absolute;top:0;bottom:0;left:0;width:min(82vw,320px);background:#1c1c1e;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow:auto;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+.drawer.op{pointer-events:auto}.drawer.op .sh{opacity:1}.drawer.op .pn{transform:none}
+.pn h2{font-size:28px;font-weight:700;margin:8px 8px 14px;display:flex;align-items:center;gap:10px}.pn h2 .ico{width:36px;height:36px;border-radius:9px;font-size:20px}
+.pn .grp{background:#2c2c2e;margin-bottom:18px}.pn .row.on{background:rgba(10,132,255,.22)}.pn .row .v{color:var(--mut)}
+.pn .lbl{font-size:13px;color:var(--mut);text-transform:uppercase;margin:0 10px 6px}
+@media(min-width:900px){.drawer{pointer-events:auto;width:300px;right:auto}.drawer .sh{display:none}.drawer .pn{transform:none;width:300px;box-shadow:none;border-right:.33px solid var(--sep)}.wrap{margin-left:max(316px,calc(50vw - 360px + 150px))}.mb{visibility:hidden}}
+.sum.hero{background:linear-gradient(135deg,#1e2a4a 0%,#1c1c1e 70%)}.sum.hero .big b{background:linear-gradient(90deg,#fff,#9cc8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kp div{position:relative;overflow:hidden}.kp div::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:var(--c,#0a84ff);opacity:.18;filter:blur(6px)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(22,22,24,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.33px solid var(--sep);padding:4px 0 calc(2px + env(safe-area-inset-bottom));z-index:5}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:500;color:#999;min-height:48px}
 .tabbar button.on{color:var(--blue)}.tabbar svg{width:28px;height:28px}
@@ -75,12 +89,12 @@ input[type=date]{color-scheme:dark}select{color-scheme:dark}
 .bar{height:6px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
 .ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
 </style>
-<div class="wrap" id="app"><div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Завантаження…</p></div></div>
+<div class="bgfx"></div><div class="drawer" id="drw"><div class="sh" data-dclose="1"></div><div class="pn" id="pn"></div></div><div class="wrap" id="app"><div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Завантаження…</p></div></div>
 <nav class="tabbar" id="tabs" hidden></nav>
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-3';
+const VER='2026-12-18-4';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +151,7 @@ async function push(){if(!dirty||!TOKEN)return;dirty=false;
   catch(e){dirty=true;setSync('Офлайн — збережено на пристрої');saveT=setTimeout(push,15000)}}
 async function pull(quiet){try{const f=await ghGet(DATA_REPO,'data.json');if(!f){SHA=null;return false}SHA=f.sha;const remote=JSON.parse(await open_(KEY,JSON.parse(f.text)));D=D?merge(D,remote):remote;await saveLocal();if(!quiet){setSync('Синхронізовано');render()}return true}
   catch(e){if(!quiet)setSync('Офлайн');return false}}
-function setSync(t){syncState=t;const e=$('#sync');if(e)e.textContent=t}
+function setSync(t){syncState=t;document.querySelectorAll('#sync').forEach(e=>e.textContent=t);const p=$('#pn .note');if(p)p.textContent=t}
 addEventListener('visibilitychange',()=>{if(document.hidden){if(dirty)push()}else if(KEY&&!dirty)pull()});
 
 // ===== auth =====
@@ -146,7 +160,7 @@ async function boot(){CFG=await loadCfg();const raw=ls.get('st-key');
   if(CFG&&raw){try{KEY=await keyOf(ub64(raw));TOKEN=await open_(KEY,CFG.tok);await afterLogin();return}catch(e){ls.del('st-key')}}
   CFG?loginView():setupView()}
 async function afterLogin(){const c=ls.get('st-cache');if(c){try{D=JSON.parse(await open_(KEY,JSON.parse(c)))}catch(e){D=null}}
-  if(D){render();pull()}else{setSync('Завантажую…');const ok=await pull(true);if(!ok&&!D){D=defaults();dirty=true;push()}render()}}
+  if(D){render();pull()}else{setSync('Завантажую…');const ok=await pull(true);if(!ok&&!D){D=defaults();dirty=true;push()}setSync(ok?'Синхронізовано':syncState);render()}}
 function loginView(err){$('#tabs').hidden=true;$('#app').innerHTML=`<div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Прорахунок об'єктів і клієнти</p>
  <form id="lf"><div class="grp"><div class="row"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus></div></div><button class="btn">Увійти</button><div class="err" id="er">${esc(err||'')}</div></form></div>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();$('#er').textContent='Перевіряю…';try{const raw=await deriveRaw($('#pw').value,ub64(CFG.salt));KEY=await keyOf(raw);TOKEN=await open_(KEY,CFG.tok);ls.set('st-key',b64(raw));await afterLogin()}catch(x){KEY=null;$('#er').textContent='Невірний пароль'}}}
@@ -179,21 +193,30 @@ const ST={calc:['Розрахунок','st-calc'],work:['В роботі','st-wo
 // ===== router =====
 let R={tab:'obj',view:'list',id:null,seg:'works',filter:'all',q:'',set:'works',onlyFilled:false};
 const ICON={obj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',zp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>',stat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8L4.2 7A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
-function tabs(){$('#tabs').hidden=false;$('#tabs').innerHTML=[['obj','Об\'єкти'],['zp','ЗП'],['stat','Статистика'],['set','Налаштування']].map(([k,n])=>`<button data-tab="${k}" class="${R.tab===k?'on':''}">${ICON[k]}${n}</button>`).join('')}
-const head=(title,back,act)=>`<div class="nav">${back?`<button class="bk" data-go="${back}">Назад</button>`:'<span></span>'}${act||'<span></span>'}</div><h1 class="${title.length>22?'sm':''}">${esc(title)}</h1><div class="sync" id="sync">${esc(syncState)}</div>`;
+function tabs(){drawer();return;$('#tabs').hidden=false;$('#tabs').innerHTML=[['obj','Об\'єкти'],['zp','ЗП'],['stat','Статистика'],['set','Налаштування']].map(([k,n])=>`<button data-tab="${k}" class="${R.tab===k?'on':''}">${ICON[k]}${n}</button>`).join('')}
+const MI={obj:['#0a84ff','⌂'],calc:['#409cff','✎'],work:['#ff9f0a','⚒'],done:['#30d158','✓'],zp:['#bf5af2','₴'],stat:['#ff375f','▤'],set:['#8e8e93','⚙']};
+function drawer(){const c=s=>D.objects.filter(o=>o.status===s).length;const it=(k,n,cnt,on)=>`<button class="row${on?' on':''}" data-nav="${k}"><span class="ico" style="background:${MI[k][0]}">${MI[k][1]}</span><div class="t">${n}</div>${cnt!==undefined?`<span class="v">${cnt}</span>`:''}</button>`;
+  const f=R.tab==='obj'?R.filter:'';
+  $('#pn').innerHTML=`<h2><span class="ico" style="background:linear-gradient(160deg,#5e5ce6,#0a84ff)">▦</span>Стелі</h2><div class="lbl">Об'єкти</div><div class="grp">${it('obj','Усі об\'єкти',D.objects.length,R.tab==='obj'&&f==='all')}${it('calc','Розрахунок',c('calc'),R.tab==='obj'&&f==='calc')}${it('work','В роботі',c('work'),R.tab==='obj'&&f==='work')}${it('done','Завершені',c('done'),R.tab==='obj'&&f==='done')}</div>
+  <div class="lbl">Інструменти</div><div class="grp">${it('zp','ЗП монтажу',D.zps.length,R.tab==='zp')}${it('stat','Статистика',undefined,R.tab==='stat')}${it('set','Налаштування',undefined,R.tab==='set')}</div><p class="note" style="margin:0 10px">${esc(syncState)}</p>`}
+function openDrawer(v){$('#drw').classList.toggle('op',v)}
+const MENU='<button class="mb" data-menu="1" aria-label="Меню"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>';
+const head=(title,back,act)=>`<div class="nav" id="nv">${back?`<button class="bk" data-go="${back}">Назад</button>`:MENU}<span class="mid">${esc(title)}</span>${act||'<span></span>'}</div><h1 class="${title.length>22?'sm':''}">${esc(title)}</h1><div class="sync" id="sync">${esc(syncState)}</div>`;
 function render(){if(!D)return;tabs();const a=$('#app');let h='';
   if(R.tab==='obj')h=R.view==='one'?objView():objList();
   else if(R.tab==='zp')h=R.view==='one'?zpView():zpList();
   else if(R.tab==='stat')h=statView();
   else h=setView();
-  a.innerHTML=h;a.querySelectorAll('[data-bind]').forEach(bindInput)}
+  a.innerHTML=h;a.querySelectorAll('[data-bind]').forEach(bindInput);onScroll()}
+function onScroll(){const n=$('#nv'),h=$('#app h1');if(n&&h)n.classList.toggle('sc',h.getBoundingClientRect().bottom<60)}
+addEventListener('scroll',onScroll,{passive:true});
 const getObj=()=>D.objects.find(o=>o.id===R.id),getZp=()=>D.zps.find(o=>o.id===R.id);
 
 // ===== objects list =====
 function objList(){const q=R.q.toLowerCase();let L=D.objects.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.upd-a.upd));
   if(R.filter!=='all')L=L.filter(o=>o.status===R.filter);if(q)L=L.filter(o=>[o.client,o.phone,o.addr,o.note].join(' ').toLowerCase().includes(q));
   const cnt=s=>D.objects.filter(o=>o.status===s).length;
-  return head('Об\'єкти',null,'<button class="act" data-act="newObj">＋ Новий</button>')+`
+  return head('Об\'єкти',null,'<button class="cap" data-act="newObj">＋ Новий</button>')+`
   <div class="seg">${[['all','Усі '+D.objects.length],['calc','Розрах. '+cnt('calc')],['work','В роботі '+cnt('work')],['done','Готові '+cnt('done')]].map(([k,n])=>`<button data-filter="${k}" class="${R.filter===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="search"><input id="srch" placeholder="Пошук: ім'я, телефон, адреса" value="${esc(R.q)}"></div>
   ${L.length?`<div class="grp">${L.map(o=>`<button class="row chev" data-open="${o.id}"><span class="ico" style="border-radius:50%;background:${{calc:'#0a84ff',work:'#ff9f0a',done:'#30d158'}[o.status]}">${esc((o.client||'?').trim().charAt(0).toUpperCase()||'?')}</span><div class="t">${esc(o.client||'Без імені')}<small>${esc(o.addr||'')}${o.addr?' · ':''}${dstr(o.date)}${area(o)?' · '+fmtQ(area(o))+' м²':''}</small></div><div class="v"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span><br><span style="font-size:15px;color:var(--ink)">${money(total(o))}</span></div></button>`).join('')}</div>`:`<div class="empty">${D.objects.length?'Нічого не знайдено':'Ще немає об\'єктів.<br>Натисніть «＋ Новий».'}</div>`}`}
@@ -216,20 +239,20 @@ function objView(){const o=getObj();if(!o){R.view='list';return objList()}
    ${o.phone?`<div class="btns"><a class="btn s" style="text-align:center;line-height:50px;text-decoration:none" href="tel:${esc(o.phone.replace(/[^+\d]/g,''))}">Подзвонити ${esc(o.phone)}</a></div>`:''}
    <div class="btns">${o.status!=='calc'?'<button class="btn s" data-status="calc">Повернути в «Розрахунок»</button>':''}<button class="btn r" data-act="delObj">Видалити об'єкт</button></div>`;
   const w=worksSum(o),c=consSum(o),t=total(o),p=paySum(o),x=expSum(o);
-  const sum=`<div class="sum"><span>Роботи${area(o)?' · '+fmtQ(area(o))+' м²':''}</span><span>${money(w)}</span><span>Розхідники</span><span>${money(c)}</span>${num(o.disc)?`<span>Знижка</span><span>−${money(num(o.disc))}</span>`:''}
+  const sum=`<div class="sum hero"><span>Роботи${area(o)?' · '+fmtQ(area(o))+' м²':''}</span><span>${money(w)}</span><span>Розхідники</span><span>${money(c)}</span>${num(o.disc)?`<span>Знижка</span><span>−${money(num(o.disc))}</span>`:''}
    <div class="big"><span style="color:var(--ink)">Клієнту</span><b>${money(t)}</b></div>${p?`<span>Оплачено</span><span>${money(p)}</span><span>Залишок</span><span style="color:${t-p>0?'var(--red)':'var(--green)'}">${money(t-p)}</span>`:''}
    ${o.status!=='calc'?`<span>Витрати</span><span>${money(x)}</span><span><b style="font-size:17px">Прибуток</b></span><span><b style="font-size:17px;color:${t-x>=0?'var(--green)':'var(--red)'}">${money(t-x)}</b></span>`:''}</div>`;
   const stBtn=o.status==='calc'?'<button class="btn o" data-status="work">Взяти в роботу</button>':o.status==='work'?'<button class="btn g" data-status="done">Завершити об\'єкт</button>':'';
-  return head(o.client||'Новий об\'єкт','list','<button class="act" data-act="share">Кошторис</button>')+`<div style="margin:-4px 0 10px"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span> <span class="sync">${esc(o.addr||'')}</span></div>${sum}
+  return head(o.client||'Новий об\'єкт','list','<button class="cap" data-act="share">Кошторис</button>')+`<div style="margin:-4px 0 10px"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span> <span class="sync">${esc(o.addr||'')}</span></div>${sum}
    <div class="seg">${segs.map(([k,n])=>`<button data-seg="${k}" class="${R.seg===k?'on':''}">${n}</button>`).join('')}</div>${body}${stBtn?`<div class="btns">${stBtn}</div>`:''}`}
 
 // ===== ZP =====
 function zpList(){const L=D.zps.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));const m=D.zps.filter(z=>(z.date||'').slice(0,7)===today().slice(0,7)).reduce((s,z)=>s+zpSum(z),0);
-  return head('ЗП монтажу',null,'<button class="act" data-act="newZp">＋ Новий</button>')+`<p class="note" style="margin:0 0 12px">Швидкий прорахунок оплати за монтаж. Цей місяць: <b style="color:var(--ink)">${money(m)}</b></p>
+  return head('ЗП монтажу',null,'<button class="cap" data-act="newZp">＋ Новий</button>')+`<p class="note" style="margin:0 0 12px">Швидкий прорахунок оплати за монтаж. Цей місяць: <b style="color:var(--ink)">${money(m)}</b></p>
   ${L.length?`<div class="grp">${L.map(z=>`<button class="row chev" data-open="${z.id}"><div class="t">${esc(z.title||'Монтаж')}<small>${dstr(z.date)}${z.paid?' · виплачено':''}</small></div><div class="v" style="color:var(--ink)">${money(zpSum(z))}</div></button>`).join('')}</div>`:'<div class="empty">Ще немає прорахунків.<br>Натисніть «＋ Новий».</div>'}`}
 function zpView(){const z=getZp();if(!z){R.view='list';return zpList()}
-  return head(z.title||'Монтаж','list','<button class="act" data-act="shareZp">Поділитись</button>')+`
-  <div class="sum"><span>Роботи</span><span>${money(lineSum(D.settings.zp,z.q))}</span><span>Витратні</span><span>${money((z.extra||[]).reduce((s,x)=>s+num(x.amount),0))}</span><div class="big"><span style="color:var(--ink)">Загальна вартість робіт</span><b>${money(zpSum(z))}</b></div></div>
+  return head(z.title||'Монтаж','list','<button class="cap" data-act="shareZp">Поділитись</button>')+`
+  <div class="sum hero"><span>Роботи</span><span>${money(lineSum(D.settings.zp,z.q))}</span><span>Витратні</span><span>${money((z.extra||[]).reduce((s,x)=>s+num(x.amount),0))}</span><div class="big"><span style="color:var(--ink)">Загальна вартість робіт</span><b>${money(zpSum(z))}</b></div></div>
   <div class="in" style="margin-top:12px"><div class="row"><div class="t">Назва / адреса</div><input data-bind="z.title" value="${esc(z.title)}" placeholder="Монтаж"></div><div class="row"><div class="t">Дата</div><input type="date" data-bind="z.date" value="${esc(z.date)}"></div><div class="row"><div class="t">Виплачено</div><input type="checkbox" data-bind="z.paid" ${z.paid?'checked':''} style="width:auto;transform:scale(1.4)"></div></div>
   <div class="nav" style="min-height:32px;margin-top:14px"><span class="sync">Роботи</span><button class="act" data-act="onlyFilled">${R.onlyFilled?'Показати всі':'Тільки заповнені'}</button></div>
   <div class="grp">${qtyRows(D.settings.zp,z.q,'z.q',R.onlyFilled)}</div>
@@ -243,7 +266,7 @@ function statView(){const done=D.objects.filter(o=>o.status==='done'),work=D.obj
   const rev=tot(total),ex=tot(expSum),ar=tot(area);const debt=D.objects.filter(o=>o.status!=='calc').reduce((s,o)=>s+Math.max(0,total(o)-paySum(o)),0);
   const max=Math.max(1,...keys.map(k=>months[k].reduce((s,o)=>s+total(o),0)));
   const ML=['січ','лют','бер','кві','тра','чер','лип','сер','вер','жов','лис','гру'];const mn=k=>k==='—'?'Без дати':ML[+k.slice(5)-1]+' '+k.slice(0,4);
-  return head('Статистика')+`<div class="kp" style="margin-top:8px"><div><b>${done.length}</b><span>завершено об'єктів</span></div><div><b>${fmtQ(ar)} м²</b><span>змонтовано</span></div><div><b>${money(rev)}</b><span>виручка</span></div><div><b style="color:${rev-ex>=0?'var(--green)':'var(--red)'}">${money(rev-ex)}</b><span>прибуток (виручка − витрати)</span></div><div><b>${work.length}</b><span>зараз в роботі</span></div><div><b style="color:${debt?'var(--red)':'inherit'}">${money(debt)}</b><span>клієнти ще винні</span></div></div>
+  return head('Статистика')+`<div class="kp" style="margin-top:8px"><div style="--c:#30d158"><b>${done.length}</b><span>завершено об'єктів</span></div><div style="--c:#0a84ff"><b>${fmtQ(ar)} м²</b><span>змонтовано</span></div><div style="--c:#5e5ce6"><b>${money(rev)}</b><span>виручка</span></div><div style="--c:#30d158"><b style="color:${rev-ex>=0?'var(--green)':'var(--red)'}">${money(rev-ex)}</b><span>прибуток (виручка − витрати)</span></div><div style="--c:#ff9f0a"><b>${work.length}</b><span>зараз в роботі</span></div><div style="--c:#ff375f"><b style="color:${debt?'var(--red)':'inherit'}">${money(debt)}</b><span>клієнти ще винні</span></div></div>
   <div class="sec">По місяцях</div>${keys.length?`<div class="grp">${keys.map(k=>{const L=months[k],r=L.reduce((s,o)=>s+total(o),0),e=L.reduce((s,o)=>s+expSum(o),0);return `<div class="row"><div class="t">${mn(k)}<small>${L.length} об'єкт(ів) · ${fmtQ(L.reduce((s,o)=>s+area(o),0))} м² · витрати ${money(e)}</small><div class="bar"><i style="width:${Math.round(r/max*100)}%"></i></div></div><div class="v" style="color:var(--ink)">${money(r)}<br><small style="color:${r-e>=0?'var(--green)':'var(--red)'}">${money(r-e)}</small></div></div>`}).join('')}</div>`:'<div class="empty">Тут з\'явиться статистика після завершення першого об\'єкта.</div>'}
   ${done.length?`<div class="sec">Завершені об'єкти</div><div class="grp">${done.slice().sort((a,b)=>(b.doneDate||'').localeCompare(a.doneDate||'')).map(o=>`<button class="row chev" data-openobj="${o.id}"><div class="t">${esc(o.client||'Без імені')}<small>${dstr(o.doneDate)} · витрати ${money(expSum(o))}</small></div><div class="v" style="color:var(--ink)">${money(total(o))}<br><small style="color:var(--green)">${money(total(o)-expSum(o))}</small></div></button>`).join('')}</div>`:''}`}
 
@@ -275,9 +298,12 @@ function zpText(z){const L=['ЗП монтажу — '+(z.title||'')+' ('+dstr(z
 function showText(title,txt){sheet(`<h1 style="font-size:24px">${esc(title)}</h1><pre id="txt">${esc(txt)}</pre><div class="btns"><button class="btn" data-copy="1">Копіювати</button></div>`);window._txt=txt}
 
 // ===== actions =====
-document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-close]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-close],[data-dclose]');if(!b)return;const d=b.dataset;
   if(d.close&&(e.target===b||b.tagName==='BUTTON')){$('#sheet').innerHTML='';return}
   if(d.copy){try{await navigator.clipboard.writeText(window._txt);b.textContent='Скопійовано ✓'}catch(x){b.textContent='Виділіть текст і скопіюйте вручну'}return}
+  if(d.menu){openDrawer(true);return}
+  if(d.dclose){openDrawer(false);return}
+  if(d.nav){const k=d.nav;openDrawer(false);if(['obj','calc','work','done'].includes(k))R={...R,tab:'obj',view:'list',id:null,filter:k==='obj'?'all':k};else R={...R,tab:k,view:'list',id:null,onlyFilled:false};render();scrollTo(0,0);return}
   if(d.tab){R={...R,tab:d.tab,view:'list',id:null,onlyFilled:false}}
   else if(d.go){R.view='list';R.id=null}
   else if(d.filter){R.filter=d.filter}
@@ -313,6 +339,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
 document.addEventListener('input',e=>{if(e.target.id==='srch'){R.q=e.target.value;const pos=e.target.selectionStart;render();const s=$('#srch');s.focus();s.setSelectionRange(pos,pos)}});
 async function checkUpd(){try{const r=await fetch('./?u='+Date.now(),{cache:'no-store'});const h=await r.text();const m=h.match(/const VER='([^']+)'/);if(m&&m[1]!==VER&&!dirty)location.replace('./?v='+m[1])}catch(e){}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});setTimeout(checkUpd,1500);
+let sx=null;addEventListener('touchstart',e=>{const x=e.touches[0].clientX;sx=(x<24&&KEY)?x:null},{passive:true});addEventListener('touchend',e=>{if(sx!==null&&e.changedTouches[0].clientX-sx>60)openDrawer(true);sx=null},{passive:true});
 boot();
 }
 </script>
