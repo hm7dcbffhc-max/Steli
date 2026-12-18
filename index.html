@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Стелі">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
 <title>Стелі</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mut:light-dark(#8e8e93,#8e8e93);--sep:light-dark(#e5e5ea,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--purple:#bf5af2}
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--mut:rgba(235,235,245,.6);--ter:rgba(235,235,245,.3);--sep:rgba(84,84,88,.65);--fill:rgba(118,118,128,.24);--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a;--purple:#bf5af2}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -21,49 +20,60 @@ input,select,textarea{font:inherit;font-size:17px;color:inherit;background:none;
 </head>
 <body>
 <style>
-.wrap{max-width:720px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px 16px}
-.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px}
-.nav .bk{color:var(--blue);display:flex;align-items:center;gap:2px;font-size:17px;min-height:44px}
-.nav .act{color:var(--blue);font-weight:600;min-height:44px;padding:0 4px}
-h1{font-size:34px;line-height:1.15;font-weight:800;margin:4px 0 12px;letter-spacing:-.5px}
+.wrap{max-width:720px;margin:auto;padding:0 16px 16px}
+.nav{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -16px;padding:env(safe-area-inset-top) 8px 0;background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.nav .bk{color:var(--blue);display:flex;align-items:center;gap:4px;font-size:17px;min-height:44px;padding:0 8px}
+.nav .bk::before{content:"";width:11px;height:11px;border-left:3px solid var(--blue);border-bottom:3px solid var(--blue);transform:rotate(45deg);border-radius:2px;margin-right:2px}
+.nav .act{color:var(--blue);font-size:17px;min-height:44px;padding:0 8px}
+h1{font-size:34px;line-height:41px;font-weight:700;margin:2px 0 6px;letter-spacing:.37px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}h1.sm{font-size:28px;line-height:34px}
 .sync{font-size:13px;color:var(--mut)}
-.sec{font-size:13px;color:var(--mut);text-transform:none;margin:22px 16px 6px}
-.grp{background:var(--card);border-radius:12px;overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;position:relative;width:100%;text-align:left}
-.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.row .t{flex:1}.row .t small{display:block;color:var(--mut);font-size:14px}
+.sec{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:-.08px;margin:24px 16px 7px}
+.grp{background:var(--card);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;position:relative;width:100%;text-align:left;font-size:17px}
+.row:active{background:#3a3a3c}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.33px solid var(--sep)}
+.row .t{flex:1;letter-spacing:-.41px}.row .t small{display:block;color:var(--mut);font-size:15px;letter-spacing:-.24px;margin-top:1px}
 .row .v{color:var(--mut);text-align:right;white-space:nowrap}
-.chev::after{content:"›";color:var(--mut);font-size:22px;margin-left:4px;line-height:1}
-.qty{width:84px;text-align:right;background:var(--fill);border-radius:8px;padding:6px 8px;font-variant-numeric:tabular-nums}
-.qty.on{background:#0a84ff26;color:var(--blue);font-weight:600}
-.btn{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:17px}
-.btn.g{background:var(--green)}.btn.r{background:var(--red)}.btn.o{background:var(--orange)}.btn.s{background:var(--card);color:var(--blue)}
+.chev::after{content:"";width:8px;height:8px;border-right:2.5px solid var(--ter);border-top:2.5px solid var(--ter);transform:rotate(45deg);margin-left:6px;flex:none}
+.qty{width:86px;text-align:right;background:var(--fill);border-radius:8px;padding:7px 10px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.qty.on{color:var(--blue);font-weight:600;background:rgba(10,132,255,.16)}
+.qty:focus{outline:2px solid var(--blue)}
+.btn{display:block;width:100%;min-height:50px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;letter-spacing:-.41px}
+.btn:active{opacity:.7}
+.btn.g{background:var(--green);color:#000}.btn.r{background:var(--card);color:var(--red)}.btn.o{background:var(--orange);color:#000}.btn.s{background:var(--card);color:var(--blue)}
 .btns{display:grid;gap:10px;margin-top:16px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;margin:12px 0}
-.seg button{min-height:34px;border-radius:7px;font-size:13px;font-weight:600;letter-spacing:-.3px;padding:0 2px}
-.seg button.on{background:var(--card);box-shadow:0 1px 3px #0003}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;color:#fff}
-.st-calc{background:var(--blue)}.st-work{background:var(--orange)}.st-done{background:var(--green)}
-.sum{background:var(--card);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-variant-numeric:tabular-nums}
-.sum b{font-size:22px}.sum .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-top:.5px solid var(--sep);padding-top:8px;margin-top:4px}
-.sum span{color:var(--mut)}
+.seg button{min-height:32px;border-radius:7px;font-size:13px;font-weight:500;letter-spacing:-.08px;padding:0 2px;color:#fff}
+.seg button.on{background:#636366;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px}
+.st-calc{background:rgba(10,132,255,.2);color:#409cff}.st-work{background:rgba(255,159,10,.2);color:#ffb340}.st-done{background:rgba(48,209,88,.2);color:#30db5b}
+.sum{background:var(--card);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-variant-numeric:tabular-nums;font-size:15px}
+.sum b{font-size:28px;font-weight:700;letter-spacing:.36px}.sum .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-top:.33px solid var(--sep);padding-top:10px;margin:6px 0 2px}
+.sum span{color:var(--mut)}.sum .big span{font-size:17px;font-weight:600}.sum .big b{white-space:nowrap}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.kp div{background:var(--card);border-radius:12px;padding:12px 14px}.kp b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kp span{font-size:13px;color:var(--mut)}
-.search{background:var(--fill);border-radius:10px;padding:8px 12px;margin-bottom:8px}
-.empty{color:var(--mut);text-align:center;padding:30px 10px}
-.del{color:var(--red)}
-.in{background:var(--card);border-radius:12px}.in .row input,.in .row select,.in .row textarea{text-align:right}.in .row textarea{text-align:left}
-.tabbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:light-dark(#f9f9f9ee,#1c1c1eee);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
-.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:48px}
-.tabbar button.on{color:var(--blue)}.tabbar svg{width:26px;height:26px}
-.sheet{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:9}
-.sheet>div{background:var(--bg);width:100%;max-width:720px;margin:auto auto 0;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-.sheet pre{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:12px;font:15px/1.4 -apple-system,system-ui,sans-serif;margin:0}
-.login{max-width:400px;margin:12vh auto 0;padding:0 20px;text-align:center}
-.login .ic{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);margin:0 auto 14px;display:grid;place-items:center;color:#fff;font-size:36px}
+.kp div{background:var(--card);border-radius:12px;padding:12px 14px}.kp b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.35px}.kp span{font-size:13px;color:var(--mut)}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:7px 8px;margin:4px 0 10px}
+.search::before{content:"";width:13px;height:13px;border:2px solid var(--mut);border-radius:50%;flex:none;margin:0 2px 2px 2px;box-shadow:5px 5px 0 -3.5px var(--mut)}
+.search input::placeholder,input::placeholder,textarea::placeholder{color:var(--ter)}
+.empty{color:var(--mut);text-align:center;padding:36px 10px;font-size:15px}
+.del{color:var(--red);font-size:15px;min-width:28px;min-height:44px}
+.in{background:var(--card);border-radius:10px}.in .row input,.in .row select,.in .row textarea{text-align:right;color:var(--mut)}.in .row textarea{text-align:left;color:var(--ink)}
+input[type=date]{color-scheme:dark}select{color-scheme:dark}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(22,22,24,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.33px solid var(--sep);padding:4px 0 calc(2px + env(safe-area-inset-bottom));z-index:5}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:500;color:#999;min-height:48px}
+.tabbar button.on{color:var(--blue)}.tabbar svg{width:28px;height:28px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:9}
+.sheet>div{background:var(--card);width:100%;max-width:720px;margin:auto auto 0;border-radius:12px 12px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet>div::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--ter);margin:0 auto 10px}
+.sheet h1{font-size:22px;line-height:28px}
+.sheet pre{white-space:pre-wrap;background:var(--card2);border-radius:10px;padding:12px;font:15px/1.4 -apple-system,system-ui,sans-serif;margin:0}
+.sheet .btn.s{background:var(--card2)}
+.login{max-width:400px;margin:14vh auto 0;padding:0 4px;text-align:center}
+.login .ic{width:76px;height:76px;border-radius:18px;background:linear-gradient(160deg,#5e5ce6,#0a84ff);margin:0 auto 16px;display:grid;place-items:center;color:#fff;font-size:38px;box-shadow:0 8px 24px rgba(10,132,255,.35)}
 .login .grp{text-align:left;margin:16px 0}.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
 .note{font-size:13px;color:var(--mut);margin:8px 16px 0}
-.bar{height:8px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
+.bar{height:6px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;flex:none}
 </style>
 <div class="wrap" id="app"><div class="login"><div class="ic">▦</div><h1 style="font-size:28px">Стелі</h1><p class="sync">Завантаження…</p></div></div>
 <nav class="tabbar" id="tabs" hidden></nav>
@@ -169,7 +179,7 @@ const ST={calc:['Розрахунок','st-calc'],work:['В роботі','st-wo
 let R={tab:'obj',view:'list',id:null,seg:'works',filter:'all',q:'',set:'works',onlyFilled:false};
 const ICON={obj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',zp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/></svg>',stat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8L4.2 7A2 2 0 1 1 7 4.2l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
 function tabs(){$('#tabs').hidden=false;$('#tabs').innerHTML=[['obj','Об\'єкти'],['zp','ЗП'],['stat','Статистика'],['set','Налаштування']].map(([k,n])=>`<button data-tab="${k}" class="${R.tab===k?'on':''}">${ICON[k]}${n}</button>`).join('')}
-const head=(title,back,act)=>`<div class="nav">${back?`<button class="bk" data-go="${back}">‹ Назад</button>`:'<span></span>'}${act||'<span></span>'}</div><h1>${esc(title)}</h1><div class="sync" id="sync">${esc(syncState)}</div>`;
+const head=(title,back,act)=>`<div class="nav">${back?`<button class="bk" data-go="${back}">Назад</button>`:'<span></span>'}${act||'<span></span>'}</div><h1 class="${title.length>22?'sm':''}">${esc(title)}</h1><div class="sync" id="sync">${esc(syncState)}</div>`;
 function render(){if(!D)return;tabs();const a=$('#app');let h='';
   if(R.tab==='obj')h=R.view==='one'?objView():objList();
   else if(R.tab==='zp')h=R.view==='one'?zpView():zpList();
@@ -185,7 +195,7 @@ function objList(){const q=R.q.toLowerCase();let L=D.objects.slice().sort((a,b)=
   return head('Об\'єкти',null,'<button class="act" data-act="newObj">＋ Новий</button>')+`
   <div class="seg">${[['all','Усі '+D.objects.length],['calc','Розрах. '+cnt('calc')],['work','В роботі '+cnt('work')],['done','Готові '+cnt('done')]].map(([k,n])=>`<button data-filter="${k}" class="${R.filter===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="search"><input id="srch" placeholder="Пошук: ім'я, телефон, адреса" value="${esc(R.q)}"></div>
-  ${L.length?`<div class="grp">${L.map(o=>`<button class="row chev" data-open="${o.id}"><div class="t">${esc(o.client||'Без імені')}<small>${esc(o.addr||'')}${o.addr?' · ':''}${dstr(o.date)}${area(o)?' · '+fmtQ(area(o))+' м²':''}</small></div><div class="v"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span><br><span style="font-size:15px;color:var(--ink)">${money(total(o))}</span></div></button>`).join('')}</div>`:`<div class="empty">${D.objects.length?'Нічого не знайдено':'Ще немає об\'єктів.<br>Натисніть «＋ Новий».'}</div>`}`}
+  ${L.length?`<div class="grp">${L.map(o=>`<button class="row chev" data-open="${o.id}"><span class="ico" style="border-radius:50%;background:${{calc:'#0a84ff',work:'#ff9f0a',done:'#30d158'}[o.status]}">${esc((o.client||'?').trim().charAt(0).toUpperCase()||'?')}</span><div class="t">${esc(o.client||'Без імені')}<small>${esc(o.addr||'')}${o.addr?' · ':''}${dstr(o.date)}${area(o)?' · '+fmtQ(area(o))+' м²':''}</small></div><div class="v"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span><br><span style="font-size:15px;color:var(--ink)">${money(total(o))}</span></div></button>`).join('')}</div>`:`<div class="empty">${D.objects.length?'Нічого не знайдено':'Ще немає об\'єктів.<br>Натисніть «＋ Новий».'}</div>`}`}
 
 // ===== object view =====
 function qtyRows(list,qmap,path,only){return list.filter(p=>!only||num(qmap?.[p.id])).map(p=>{const v=qmap?.[p.id]??'';return `<div class="row"><div class="t">${esc(p.name)}<small>${money(p.price)} / ${esc(p.unit)}${num(v)?' · '+money(num(v)*p.price):''}</small></div><input class="qty${num(v)?' on':''}" inputmode="decimal" placeholder="0" data-bind="${path}.${p.id}" data-num value="${esc(v)}"></div>`}).join('')||'<div class="empty">Порожньо</div>'}
@@ -195,7 +205,7 @@ function objView(){const o=getObj();if(!o){R.view='list';return objList()}
   if(R.seg==='works')body=`<div class="nav" style="min-height:32px"><span class="sync">Кількість по кожній роботі</span><button class="act" data-act="onlyFilled">${R.onlyFilled?'Показати всі':'Тільки заповнені'}</button></div><div class="grp">${qtyRows(D.settings.works,o.q,'o.q',R.onlyFilled)}</div>
    <div class="grp" style="margin-top:12px"><div class="row"><div class="t">Знижка, ₴</div><input class="qty" inputmode="decimal" placeholder="0" data-bind="o.disc" data-num value="${esc(o.disc??'')}"></div></div>`;
   else if(R.seg==='cons')body=`<p class="note" style="margin:0 0 8px">LED-стрічка, блоки живлення, люстри, кабель — окремо від робіт.</p>
-   <div class="grp">${(o.cons||[]).map((c,i)=>`<div class="row"><div class="t"><input data-bind="o.cons.${i}.name" value="${esc(c.name)}" style="font-weight:500"><small><input data-bind="o.cons.${i}.price" data-num inputmode="decimal" value="${esc(c.price)}" style="width:56px;color:var(--mut);font-size:14px">₴ / ${esc(c.unit)} · ${money(num(c.qty)*num(c.price))}</small></div><input class="qty on" inputmode="decimal" data-bind="o.cons.${i}.qty" data-num value="${esc(c.qty)}"><button class="del" data-delcons="${i}" aria-label="Видалити">✕</button></div>`).join('')||'<div class="empty">Додайте розхідники з каталогу нижче</div>'}</div>
+   <div class="grp">${(o.cons||[]).map((c,i)=>`<div class="row"><div class="t"><input data-bind="o.cons.${i}.name" value="${esc(c.name)}" style="font-weight:500"><small style="display:flex;align-items:center;gap:4px"><input data-bind="o.cons.${i}.price" data-num inputmode="decimal" value="${esc(c.price)}" style="width:${Math.max(2,String(c.price).length)+1}ch;color:var(--mut);font-size:15px">₴ / ${esc(c.unit)} · ${money(num(c.qty)*num(c.price))}</small></div><input class="qty on" inputmode="decimal" data-bind="o.cons.${i}.qty" data-num value="${esc(c.qty)}"><button class="del" data-delcons="${i}" aria-label="Видалити">✕</button></div>`).join('')||'<div class="empty">Додайте розхідники з каталогу нижче</div>'}</div>
    <div class="sec">Додати з каталогу</div><div class="grp">${D.settings.cons.map(p=>`<button class="row" data-addcons="${p.id}"><div class="t">${esc(p.name)}<small>${money(p.price)} / ${esc(p.unit)}</small></div><span style="color:var(--blue);font-size:22px">＋</span></button>`).join('')}<button class="row" data-addcons="_"><div class="t" style="color:var(--blue)">Інша позиція…</div></button></div>`;
   else if(R.seg==='exp')body=o.status==='calc'?`<div class="empty">Витрати ведуться після того, як об'єкт взято в роботу.</div><div class="btns"><button class="btn o" data-status="work">Взяти в роботу</button></div>`:
    `<p class="note" style="margin:0 0 8px">Фактичні витрати на об'єкт: полотно, профіль, світло, ЗП, пальне.</p><div class="grp">${(o.exp||[]).map((x,i)=>`<div class="row"><div class="t"><input data-bind="o.exp.${i}.name" value="${esc(x.name)}" placeholder="Що" style="font-weight:500"><small><select data-bind="o.exp.${i}.cat" style="width:auto;color:var(--mut);font-size:14px">${D.settings.expCats.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select> · <input type="date" data-bind="o.exp.${i}.date" value="${esc(x.date)}" style="width:auto;color:var(--mut);font-size:14px"></small></div><input class="qty on" inputmode="decimal" placeholder="₴" data-bind="o.exp.${i}.amount" data-num value="${esc(x.amount)}"><button class="del" data-delexp="${i}" aria-label="Видалити">✕</button></div>`).join('')||'<div class="empty">Витрат ще немає</div>'}</div>
@@ -239,9 +249,9 @@ function statView(){const done=D.objects.filter(o=>o.status==='done'),work=D.obj
 // ===== settings =====
 function setView(){const L={works:'Роботи (ціни для клієнта)',cons:'Розхідники (каталог)',zp:'ЗП монтажу'};const list=D.settings[R.set];
   return head('Налаштування')+`<div class="seg">${Object.entries({works:'Роботи',cons:'Розхідники',zp:'ЗП'}).map(([k,n])=>`<button data-set="${k}" class="${R.set===k?'on':''}">${n}</button>`).join('')}</div>
-  <div class="sec" style="margin-top:6px">${L[R.set]} — назва, одиниця, ціна</div><div class="grp">${list.map((p,i)=>`<div class="row"><div class="t"><input data-bind="s.${R.set}.${i}.name" value="${esc(p.name)}"><small><input data-bind="s.${R.set}.${i}.unit" value="${esc(p.unit)}" style="width:60px;font-size:14px;color:var(--mut)"></small></div><input class="qty" inputmode="decimal" data-bind="s.${R.set}.${i}.price" data-num value="${esc(p.price)}"><span style="display:flex;flex-direction:column"><button data-mv="${i}" data-d="-1" aria-label="Вгору" style="color:var(--mut)">▲</button><button data-mv="${i}" data-d="1" aria-label="Вниз" style="color:var(--mut)">▼</button></span><button class="del" data-delp="${i}" aria-label="Видалити">✕</button></div>`).join('')}<button class="row" data-act="addP"><div class="t" style="color:var(--blue)">＋ Додати позицію</div></button></div>
+  <div class="sec" style="margin-top:6px">${L[R.set]} — назва, одиниця, ціна</div><div class="grp">${list.map((p,i)=>`<div class="row" style="flex-wrap:wrap;gap:8px"><input data-bind="s.${R.set}.${i}.name" value="${esc(p.name)}" style="flex:1 1 100%;font-weight:500"><div style="display:flex;align-items:center;gap:8px;width:100%"><span class="sync">Од.</span><input data-bind="s.${R.set}.${i}.unit" value="${esc(p.unit)}" class="qty" style="width:64px;text-align:center"><span class="sync" style="margin-left:6px">Ціна</span><input class="qty${num(p.price)?' on':''}" inputmode="decimal" data-bind="s.${R.set}.${i}.price" data-num value="${esc(p.price)}"><span class="sync">₴</span><span style="flex:1"></span><button data-mv="${i}" data-d="-1" aria-label="Вгору" style="color:var(--blue);min-width:32px;min-height:36px">↑</button><button data-mv="${i}" data-d="1" aria-label="Вниз" style="color:var(--blue);min-width:32px;min-height:36px">↓</button><button class="del" data-delp="${i}" aria-label="Видалити">✕</button></div></div>`).join('')}<button class="row" data-act="addP"><div class="t" style="color:var(--blue)">＋ Додати позицію</div></button></div>
   <p class="note">Зміни цін діють на всі об'єкти, включно зі старими. Видалення позиції прибирає її і з об'єктів.</p>
-  <div class="sec">Синхронізація</div><div class="grp"><div class="row"><div class="t">Стан</div><div class="v" id="sync">${esc(syncState)}</div></div><button class="row" data-act="syncNow"><div class="t" style="color:var(--blue)">Синхронізувати зараз</div></button><button class="row" data-act="backup"><div class="t" style="color:var(--blue)">Резервна копія (текст)</div></button><button class="row" data-act="logout"><div class="t del">Вийти на цьому пристрої</div></button></div>`}
+  <div class="sec">Синхронізація</div><div class="grp"><div class="row"><span class="ico" style="background:#30d158">☁</span><div class="t">Стан</div><div class="v" id="sync">${esc(syncState)}</div></div><button class="row" data-act="syncNow"><span class="ico" style="background:#0a84ff">↻</span><div class="t" style="color:var(--blue)">Синхронізувати зараз</div></button><button class="row" data-act="backup"><span class="ico" style="background:#5e5ce6">⎘</span><div class="t" style="color:var(--blue)">Резервна копія (текст)</div></button><button class="row" data-act="logout"><span class="ico" style="background:#ff453a">⏻</span><div class="t del" style="font-size:17px">Вийти на цьому пристрої</div></button></div>`}
 
 // ===== binding =====
 function target(path){const p=path.split('.');let root=p[0]==='o'?getObj():p[0]==='z'?getZp():D.settings;return{root,keys:p.slice(1)}}
