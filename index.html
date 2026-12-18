@@ -117,7 +117,7 @@ html{background:#000;min-height:100%}body{background:transparent;min-height:100v
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-18';
+const VER='2026-12-18-19';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -362,7 +362,7 @@ const segLen=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 function interior(p){const n=p.length,sgn=Math.sign(p.reduce((s,a,i)=>{const b=p[(i+1)%n];return s+a[0]*b[1]-b[0]*a[1]},0))||1;
   return p.map((b,i)=>{const a=p[(i-1+n)%n],c=p[(i+1)%n];const d1=[b[0]-a[0],b[1]-a[1]],d2=[c[0]-b[0],c[1]-b[1]];const turn=Math.atan2(d1[0]*d2[1]-d1[1]*d2[0],d1[0]*d2[0]+d1[1]*d2[1])*180/Math.PI;return Math.round((180-turn*sgn)*10)/10})}
 function roomStats(r){const p=roomPts(r);const it=r.items||[];const cnt=t=>it.filter(x=>x.t===t).length;const len=t=>it.filter(x=>x.t===t).reduce((s,x)=>s+segLen([x.x,x.y],[x.x2,x.y2]),0)/100;
-  const ins=p.length>2?interior(p).filter(a=>a>180.5).length:0;return{p,area:p.length>2?polyArea(p):0,per:p.length>2?polyPer(p):0,corners:p.length,inner:ins,spot:cnt('spot'),lustra:cnt('lustra'),smoke:cnt('smoke'),hood:cnt('hood'),pipe:cnt('pipe'),line:len('line'),cornice:len('cornice'),float:p.length>2?Object.keys(r.float||{}).filter(k=>r.float[k]&&+k<p.length).reduce((s,k)=>s+segLen(p[+k],p[(+k+1)%p.length]),0)/100:0}}
+  const ins=p.length>2?interior(p).filter(a=>a>180.5).length:0;return{p,area:p.length>2?polyArea(p):0,per:p.length>2?polyPer(p):0,corners:p.length,inner:ins,spot:cnt('spot'),lustra:cnt('lustra'),smoke:cnt('smoke'),hood:cnt('hood'),pipe:cnt('pipe'),line:len('line'),cornice:len('cornice'),ins:r.ins&&p.length>2?polyPer(p):0,float:p.length>2?Object.keys(r.float||{}).filter(k=>r.float[k]&&+k<p.length).reduce((s,k)=>s+segLen(p[+k],p[(+k+1)%p.length]),0)/100:0}}
 const m2=v=>fmtQ(Math.round(v*100)/100);
 // ---- SVG drawing
 function planSVG(r,opt={}){const s=roomStats(r),p=s.p;const draw=opt.draw?R.drawPts||[]:null;const pts=draw||p;
@@ -414,7 +414,7 @@ function roomView(){const o=getObj(),r=getRoom();if(!r){R.view='one';return objV
       <div class="sec">Діагоналі з кута A, см</div><div class="grp">${Array.from({length:Math.max(0,n-3)},(_,k)=>k+2).map(i=>`<div class="row" style="gap:8px"><b style="color:#64d2ff;width:40px">A${L_ABC(i)}</b><span style="flex:1"></span><input class="qty on" inputmode="decimal" data-bind="r.diags.${i}" data-num value="${esc(r.diags?.[i]??'')}"></div>`).join('')}
       ${n===4&&ok?`<div class="row"><b style="color:#64d2ff;width:40px">BD</b><span class="sync" style="flex:1">контрольна, має збігатися із заміром</span><b>${Math.round(segLen(p[1],p[3]))} см</b></div>`:''}</div>`}
     panel+=`<div class="btns">${r.shape!=='diag'?'<button class="btn s" data-act="toDiag">📐 Ввести діагоналі (точні заміри)</button>':'<button class="btn s" data-act="fromDiag">Вимкнути діагоналі</button>'}${r.shape==='poly'?'<button class="btn s" data-act="straighten">⊾ Вирівняти кути до 90°</button>':''}<button class="btn s" data-act="redraw">✎ Намалювати заново точками</button>${r.shape!=='poly'&&r.shape!=='diag'?'<button class="btn s" data-act="toPoly">Редагувати по стінах</button>':''}</div>`}
-  else if(tool==='items'){const k=R.itemT||'spot';panel=`<div class="btns" style="margin-top:8px"><button class="btn" data-act="markOpen">✏️ Позначки на весь екран</button></div>${s.float?`<div class="grp"><div class="row"><span class="ico" style="background:#5e5ce6">▬</span><div class="t">Профіль парящий</div><div class="v">${m2(s.float)} м</div></div></div>`:''}<p class="note" style="margin:8px 4px">${LINE_T.includes(k)?'Торкніться початку, потім кінця лінії.':'Торкніться на плані, щоб поставити. Натисніть на позначку, щоб вибрати її.'}</p>
+  else if(tool==='items'){const k=R.itemT||'spot';panel=`<div class="btns" style="margin-top:8px"><button class="btn" data-act="markOpen">✏️ Позначки на весь екран</button></div>${s.ins?`<div class="grp"><div class="row"><span class="ico" style="background:#ff375f">▬</span><div class="t">Вставка по периметру</div><div class="v">${m2(s.ins)} м</div></div></div>`:''}${s.float?`<div class="grp"><div class="row"><span class="ico" style="background:#5e5ce6">▬</span><div class="t">Профіль парящий</div><div class="v">${m2(s.float)} м</div></div></div>`:''}<p class="note" style="margin:8px 4px">${LINE_T.includes(k)?'Торкніться початку, потім кінця лінії.':'Торкніться на плані, щоб поставити. Натисніть на позначку, щоб вибрати її.'}</p>
     <div class="chips2">${Object.entries(ITEMS).map(([t,d])=>`<button data-itemt="${t}" class="${k===t?'on':''}"><i style="background:${d[1]}"></i>${d[0]}</button>`).join('')}</div>
     ${R.selIt!=null&&r.items[R.selIt]?`<div class="btns"><button class="btn r" data-act="delItem">Видалити вибрану: ${esc(ITEMS[r.items[R.selIt].t][0])}</button></div>`:''}
     <div class="grp" style="margin-top:10px">${Object.entries(ITEMS).map(([t,d])=>{const v=LINE_T.includes(t)?s[t]:s[t];return v?`<div class="row"><span class="ico" style="background:${d[1]};color:#000">${d[2]}</span><div class="t">${d[0]}</div><div class="v">${LINE_T.includes(t)?m2(v)+' м':v+' шт'}</div></div>`:''}).join('')||'<div class="empty" style="padding:14px">Позначок ще немає</div>'}</div>`}
@@ -450,11 +450,11 @@ const MHINT={spot:'Торкніться, де світильник',lustra:'То
 function markVB(r){if(R.drawVB)return;const p=roomPts(r);const asp=Math.max(1,(innerHeight-170)/innerWidth);if(p.length<3){R.drawVB=[-150,-150,900,900*asp];return}const xs=p.map(a=>a[0]),ys=p.map(a=>a[1]);const w0=Math.max(...xs)-Math.min(...xs),h0=Math.max(...ys)-Math.min(...ys);const w=Math.max(w0*1.3,h0*1.3/asp,200);const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;R.drawVB=[cx-w/2,cy-w*asp/2,w,w*asp]}
 function fsSVG(r){return R.marking?planSVG(r,{interactive:1,id:'psvg',vb:R.drawVB}):planSVG(r,{interactive:1,id:'psvg',draw:true})}
 function markView(r){markVB(r);const k=R.markT||'spot';const s=roomStats(r);const ce=R.cornEdit!=null?r.items[R.cornEdit]:null;
-  const sum=[s.spot?s.spot+' св.':'',s.lustra?s.lustra+' люстр':'',s.float?'парящий '+m2(s.float)+' м':'',s.cornice?'карниз '+m2(s.cornice)+' м':''].filter(Boolean).join(' · ');
+  const sum=[s.spot?s.spot+' св.':'',s.lustra?s.lustra+' люстр':'',s.float?'парящий '+m2(s.float)+' м':'',s.cornice?'карниз '+m2(s.cornice)+' м':'',s.ins?'вставка '+m2(s.ins)+' м':''].filter(Boolean).join(' · ');
   return `<div class="drawfs"><div class="dbar"><button data-act="markUndo" ${(R.markHist||[]).length?'':'disabled'}>↶ Скасувати</button><span>${sum||'Позначки'}</span><button class="ok" data-act="markDone">Готово</button></div>
   ${fsSVG(r)}
   ${ce?`<div class="dpop up" id="dpop"><b style="color:#30d158">Карниз</b><input id="clen" inputmode="decimal" enterkeyhint="done" value="${Math.round(segLen([ce.x,ce.y],[ce.x2,ce.y2]))}"><span>см</span><button data-act="clenOk">OK</button></div>`:`<div class="dhint up"><span>${R.lineStart&&k==='line'?'Торкніться кінця лінії':MHINT[k]}</span></div>`}
-  <div class="mtools">${MT.map(([t,n,c])=>`<button data-markt="${t}" class="${k===t?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>`}
+  <div class="mtools"><button data-act="insT" class="${r.ins?'on':''}"><i style="background:#ff375f"></i>${r.ins?'✓ ':''}Вставка</button>${MT.map(([t,n,c])=>`<button data-markt="${t}" class="${k===t?'on':''}"><i style="background:${c}"></i>${n}</button>`).join('')}</div></div>`}
 function markTap(p){const r=getRoom();if(!r)return;const k=R.markT||'spot';r.items=r.items||[];R.markHist=R.markHist||[];const P=roomPts(r);const tol=pxTol(28);
   if(document.activeElement&&document.activeElement.id==='clen')document.activeElement.blur();R.cornEdit=null;
   if(k==='del'){let best=-1,bd=tol;r.items.forEach((it,i)=>{const d=it.x2!=null?segLen(p,projSeg(p,[it.x,it.y],[it.x2,it.y2]).q):segLen(p,[it.x,it.y]);if(d<bd){bd=d;best=i}});
@@ -464,9 +464,9 @@ function markTap(p){const r=getRoom();if(!r)return;const k=R.markT||'spot';r.ite
   else if(k==='line'){if(!R.lineStart){R.lineStart=p;render();return}r.items.push({t:'line',x:R.lineStart[0],y:R.lineStart[1],x2:p[0],y2:p[1]});R.lineStart=null;R.markHist.push({t:'add'})}
   else{r.items.push({t:k,x:p[0],y:p[1]});R.markHist.push({t:'add'})}
   getObj().upd=now();touch();render()}
-function autoEst(o){if(!o||o.status==='done')return false;const t={area:0,per:0,float:0,spot:0,lustra:0,line:0,cornice:0,smoke:0,hood:0,pipe:0};(o.rooms||[]).forEach(r=>{const s=roomStats(r);for(const k in t)t[k]+=s[k]||0});
+function autoEst(o){if(!o||o.status==='done')return false;const t={area:0,per:0,float:0,ins:0,spot:0,lustra:0,line:0,cornice:0,smoke:0,hood:0,pipe:0};(o.rooms||[]).forEach(r=>{const s=roomStats(r);for(const k in t)t[k]+=s[k]||0});
   const W=D.settings.works;const find=re=>(W.find(p=>re.test(p.name))||{}).id||'';const map=o.p2eMap||{};
-  const def={area:find(/3,2.*пласт/i)||find(/монтаж/i),float:find(/парящ/i),spot:find(/точков/i),lustra:find(/люстр/i),line:find(/світлова/i),cornice:find(/карниз вбуд/i),hood:find(/витяжк/i),pipe:find(/труб/i)};
+  const def={area:find(/3,2.*пласт/i)||find(/монтаж/i),float:find(/парящ/i),ins:find(/вставка/i),spot:find(/точков/i),lustra:find(/люстр/i),line:find(/світлова/i),cornice:find(/карниз вбуд/i),hood:find(/витяжк/i),pipe:find(/труб/i)};
   o.q=o.q||{};const prev=o.autoQ||{},next={};let ch=false;
   for(const k in t){const id=k in map?map[k]:def[k];if(!id||!W.some(p=>p.id===id))continue;next[id]=Math.round(((next[id]||0)+t[k])*100)/100}
   for(const id in prev)if(!(id in next)&&o.q[id]===String(prev[id])){delete o.q[id];ch=true}
@@ -501,7 +501,7 @@ function roomCanvas(o,r){const s=roomStats(r),p=s.p;const W=1240,H=1754,PAD=70;c
   x.fillStyle='#fff';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#ff9f0a');g.addColorStop(1,'#ff6b0a');x.fillStyle=g;x.fillRect(0,0,W,170);
   x.fillStyle='#fff';x.font='700 50px '+F;x.fillText('ЗАМОВЛЕННЯ ПОЛОТНА',PAD,90);x.font='28px '+F;x.fillText((r.name||'Стеля')+(o.addr?'  ·  '+o.addr:''),PAD,135);x.textAlign='right';x.font='26px '+F;x.fillText(dstr(today()),W-PAD,90);const firm=D.settings.firm||{};if(firm.name)x.fillText(firm.name,W-PAD,135);x.textAlign='left';
   // specs
-  const spec=[['Фактура',r.tex||'—'],['Колір',r.colorName||'—'],['Профіль',r.prof||'—'],['Вставка',r.insert||'—'],['Площа',m2(s.area)+' м²'],['Периметр',m2(s.per)+' м'],['Кутів',s.corners+(s.inner?' (внутр. '+s.inner+')':'')],['Висота',r.height?r.height+' см':'—']];
+  const spec=[['Фактура',r.tex||'—'],['Колір',r.colorName||'—'],['Профіль',r.prof||'—'],['Вставка',r.ins?(r.insert?r.insert+', ':'')+'по периметру':(r.insert||'—')],['Площа',m2(s.area)+' м²'],['Периметр',m2(s.per)+' м'],['Кутів',s.corners+(s.inner?' (внутр. '+s.inner+')':'')],['Висота',r.height?r.height+' см':'—']];
   let y=220;spec.forEach((q,i)=>{const cx=PAD+(i%4)*((W-PAD*2)/4),cy=y+Math.floor(i/4)*90;x.fillStyle='#8a8f98';x.font='22px '+F;x.fillText(q[0].toUpperCase(),cx,cy);x.fillStyle='#111';x.font='600 30px '+F;x.fillText(String(q[1]).slice(0,22),cx,cy+38)});
   if(r.color&&r.colorName){x.fillStyle=r.color;x.beginPath();x.arc(PAD+(W-PAD*2)/4+String(r.colorName).length*16+30,y+26,14,0,7);x.fill()}
   y=430;// drawing box
@@ -524,9 +524,9 @@ function roomCanvas(o,r){const s=roomStats(r),p=s.p;const W=1240,H=1754,PAD=70;c
   if(r.note){x.fillStyle='#6b7280';x.font='24px '+F;x.fillText('Примітка: '+r.note.slice(0,110),PAD,y+10)}
   x.fillStyle='#c7cbd3';x.font='22px '+F;x.fillText('Розміри в сантиметрах по стінах. Кути: '+interior(p).map((a,i)=>L_ABC(i)+' '+Math.round(a)+'°').join(', ').slice(0,120),PAD,H-50);return c}
 // ---- estimate transfer
-function planToEst(o){const rooms=o.rooms||[];const t={area:0,per:0,corners:0,spot:0,lustra:0,line:0,cornice:0,float:0,smoke:0,hood:0,pipe:0};rooms.forEach(r=>{const s=roomStats(r);for(const k in t)t[k]+=s[k]});
+function planToEst(o){const rooms=o.rooms||[];const t={area:0,per:0,corners:0,spot:0,lustra:0,line:0,cornice:0,float:0,ins:0,smoke:0,hood:0,pipe:0};rooms.forEach(r=>{const s=roomStats(r);for(const k in t)t[k]+=s[k]});
   const W=D.settings.works;const find=re=>(W.find(p=>re.test(p.name))||{}).id||'';
-  const rows=[['area','Площа',m2(t.area)+' м²',W.filter(p=>p.unit==='м²'),find(/3,2.*пласт/i)||find(/монтаж/i)],['per','Периметр (профіль)',m2(t.per)+' м',W.filter(p=>/м/.test(p.unit)&&p.unit!=='м²'),''],['spot','Точкові світильники',t.spot+' шт',W,find(/точков/i)],['lustra','Люстри',t.lustra+' шт',W,find(/люстр/i)],['line','Світлова лінія',m2(t.line)+' м',W,find(/світлова/i)],['cornice','Карниз',m2(t.cornice)+' м',W,find(/карниз вбуд/i)],['float','Профіль парящий',m2(t.float)+' м',W,find(/парящ/i)],['hood','Витяжки',t.hood+' шт',W,find(/витяжк/i)],['pipe','Обхід труб',t.pipe+' шт',W,find(/труб/i)]].filter(r=>t[r[0]]);
+  const rows=[['area','Площа',m2(t.area)+' м²',W.filter(p=>p.unit==='м²'),find(/3,2.*пласт/i)||find(/монтаж/i)],['per','Периметр (профіль)',m2(t.per)+' м',W.filter(p=>/м/.test(p.unit)&&p.unit!=='м²'),''],['spot','Точкові світильники',t.spot+' шт',W,find(/точков/i)],['lustra','Люстри',t.lustra+' шт',W,find(/люстр/i)],['line','Світлова лінія',m2(t.line)+' м',W,find(/світлова/i)],['cornice','Карниз',m2(t.cornice)+' м',W,find(/карниз вбуд/i)],['float','Профіль парящий',m2(t.float)+' м',W,find(/парящ/i)],['ins','Вставка',m2(t.ins)+' м',W,find(/вставка/i)],['hood','Витяжки',t.hood+' шт',W,find(/витяжк/i)],['pipe','Обхід труб',t.pipe+' шт',W,find(/труб/i)]].filter(r=>t[r[0]]);
   window._p2e={t,rows};sheet(`<h1>Перенести в кошторис</h1><p class="note" style="margin:0 0 10px">Виберіть, у яку позицію прайсу записати кожну величину. Кількість у кошторисі буде замінена.</p><div class="grp">${rows.map(([k,n,v,list,def])=>`<div class="row" style="flex-wrap:wrap"><div class="t">${n}<small>${v}</small></div><select id="p2e-${k}" style="width:100%;color:var(--blue);font-size:15px"><option value="">— не переносити —</option>${list.map(p=>`<option value="${p.id}" ${p.id===def?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')}</div><div class="btns"><button class="btn" data-act="doP2e">Перенести</button></div>`)}
 
 // ===== document =====
@@ -615,9 +615,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     else if(a==='redraw'){R.drawing=true;R.drawPts=[];R.drawEdit=null;R.typedSeg={};R.drawVB=null;R.userZoom=false}
     else if(a==='markOpen'){R.marking=true;R.drawVB=null;R.userZoom=false;R.markHist=[];R.cornEdit=null;R.lineStart=null;R.markT=R.markT||'spot'}
     else if(a==='markDone'){if(document.activeElement)document.activeElement.blur();R.marking=false;R.drawVB=null;R.userZoom=false;R.cornEdit=null;R.lineStart=null;const o=getObj();if(autoEst(o)){touch();toast('Кошторис оновлено')}}
+    else if(a==='insT'){const r=getRoom();if(r){r.ins=!r.ins;R.markHist=R.markHist||[];R.markHist.push({t:'ins'});getObj().upd=now();touch();toast(r.ins?'Вставка по всьому периметру':'Вставку прибрано')}}
     else if(a==='clenOk'){if(document.activeElement)document.activeElement.blur();R.cornEdit=null}
     else if(a==='orthoT'){R.ortho=!R.ortho;try{localStorage.setItem('st-ortho',R.ortho?'1':'0')}catch(e){}}
-    else if(a==='markUndo'){const r=getRoom(),h=(R.markHist||[]).pop();R.cornEdit=null;R.lineStart=null;if(r&&h){if(h.t==='add')r.items.pop();else if(h.t==='del')r.items.splice(h.k,0,h.it);else if(h.t==='float'){r.float=r.float||{};if(h.v)r.float[h.w]=1;else delete r.float[h.w]}getObj().upd=now();touch()}}
+    else if(a==='markUndo'){const r=getRoom(),h=(R.markHist||[]).pop();R.cornEdit=null;R.lineStart=null;if(r&&h){if(h.t==='add')r.items.pop();else if(h.t==='del')r.items.splice(h.k,0,h.it);else if(h.t==='ins'){r.ins=!r.ins}else if(h.t==='float'){r.float=r.float||{};if(h.v)r.float[h.w]=1;else delete r.float[h.w]}getObj().upd=now();touch()}}
     else if(a==='dlenOk'){document.activeElement&&document.activeElement.blur();R.drawEdit=null}
     else if(a==='drawCancel'){const r=getRoom();R.drawing=false;R.drawPts=[];R.drawEdit=null;R.drawVB=null;R.userZoom=false;if(r&&r.shape==='poly'&&!(r.walls||[]).length){const o=getObj();o.rooms=o.rooms.filter(x=>x.id!==r.id);o.upd=now();R.view='one';R.seg='plan';touch()}}
     else if(a==='toDiag'){const r=getRoom();const p=roomPts(r);if(p.length<3)return;r.refPts=p;r.sides=p.map((q,i)=>String(Math.round(segLen(q,p[(i+1)%p.length]))));r.diags={};for(let i=2;i<p.length-1;i++)r.diags[i]=String(Math.round(segLen(p[0],p[i])));r.prevShape=r.shape;r.shape='diag';getObj().upd=now();touch()}
@@ -629,7 +630,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     else if(a==='delRoom'){if(!b._c){b._c=1;b.textContent='Натисніть ще раз — видалити';return}const o=getObj();o.rooms=o.rooms.filter(r=>r.id!==R.rid);o.upd=now();R.view='one';R.seg='plan';touch()}
     else if(a==='roomPdf'){const o=getObj(),r=getRoom();const c=roomCanvas(o,r);window._doc={c,o,room:r};sheet(`<h1>${esc(r.name||'Стеля')}</h1><img class="doc" alt="Замовлення" src="${c.toDataURL('image/jpeg',.85)}"><div class="btns"><button class="btn o" data-sharedoc="pdf">Поділитися PDF</button><button class="btn s" data-sharedoc="png">Поділитися зображенням</button></div>`);return}
     else if(a==='planToEst'){planToEst(getObj());return}
-    else if(a==='doP2e'){const o=getObj();o.q=o.q||{};const {t,rows}=window._p2e;o.p2eMap=o.p2eMap||{};rows.forEach(([k])=>{const id=$('#p2e-'+k)?.value;o.p2eMap[k]=id||'';if(id){const v=k==='area'||k==='per'||k==='line'||k==='cornice'||k==='float'?Math.round(t[k]*100)/100:t[k];o.q[id]=String(v)}});o.upd=now();$('#sheet').innerHTML='';R.seg='works';touch();toast('Перенесено в кошторис')}
+    else if(a==='doP2e'){const o=getObj();o.q=o.q||{};const {t,rows}=window._p2e;o.p2eMap=o.p2eMap||{};rows.forEach(([k])=>{const id=$('#p2e-'+k)?.value;o.p2eMap[k]=id||'';if(id){const v=k==='area'||k==='per'||k==='line'||k==='cornice'||k==='float'||k==='ins'?Math.round(t[k]*100)/100:t[k];o.q[id]=String(v)}});o.upd=now();$('#sheet').innerHTML='';R.seg='works';touch();toast('Перенесено в кошторис')}
     else if(a==='addOpen')R.addOpen=!R.addOpen;
     else if(a==='addExp'){const o=getObj();(o.exp=o.exp||[]).push({date:today(),name:'',cat:D.settings.expCats[0],amount:''});o.upd=now();touch()}
     else if(a==='addPay'){const o=getObj();(o.pays=o.pays||[]).push({date:today(),amount:'',note:''});o.upd=now();touch()}
