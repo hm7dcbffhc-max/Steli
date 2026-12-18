@@ -98,7 +98,7 @@ html{background:#000;min-height:100%}body{background:transparent;min-height:100v
 <div id="sheet"></div>
 <script>
 {
-const VER='2026-12-18-7';
+const VER='2026-12-18-8';
 const OWNER='hm7dcbffhc-max',DATA_REPO='Steli-data',APP_REPO='Steli',API='https://api.github.com/repos/'+OWNER+'/';
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -191,7 +191,8 @@ const consSum=o=>(o.cons||[]).reduce((s,c)=>s+num(c.qty)*num(c.price),0);
 const expSum=o=>(o.exp||[]).reduce((s,x)=>s+num(x.amount),0);
 const paySum=o=>(o.pays||[]).reduce((s,x)=>s+num(x.amount),0);
 const worksSum=o=>lineSum(D.settings.works,o);
-const total=o=>Math.max(0,worksSum(o)+consSum(o)-num(o.disc));
+const subT=o=>worksSum(o)+consSum(o);const discPct=o=>Math.min(100,Math.max(0,num(o.discPct)));const discAmt=o=>subT(o)*discPct(o)/100+num(o.disc);
+const total=o=>Math.max(0,subT(o)-discAmt(o));
 const area=o=>D.settings.works.filter(p=>p.unit==='м²').reduce((s,p)=>s+num(o.q?.[p.id]),0);
 const zpSum=z=>lineSum(D.settings.zp,z)+(z.extra||[]).reduce((s,x)=>s+num(x.amount),0);
 const ST={calc:['Розрахунок','st-calc'],work:['В роботі','st-work'],done:['Завершено','st-done']};
@@ -228,12 +229,18 @@ function objList(){const q=R.q.toLowerCase();let L=D.objects.slice().sort((a,b)=
   ${L.length?`<div class="grp">${L.map(o=>`<button class="row chev" data-open="${o.id}"><span class="ico" style="border-radius:50%;background:${{calc:'#0a84ff',work:'#ff9f0a',done:'#30d158'}[o.status]}">${esc((o.client||'?').trim().charAt(0).toUpperCase()||'?')}</span><div class="t">${esc(o.client||'Без імені')}<small>${esc(o.addr||'')}${o.addr?' · ':''}${dstr(o.date)}${area(o)?' · '+fmtQ(area(o))+' м²':''}</small></div><div class="v"><span class="pill ${ST[o.status][1]}">${ST[o.status][0]}</span><br><span style="font-size:15px;color:var(--ink)">${money(total(o))}</span></div></button>`).join('')}</div>`:`<div class="empty">${D.objects.length?'Нічого не знайдено':'Ще немає об\'єктів.<br>Натисніть «＋ Новий».'}</div>`}`}
 
 // ===== object view =====
+function workBlock(list,x,path,o){x.q=x.q||{};const added=list.filter(p=>p.id in x.q);const rest=list.filter(p=>!(p.id in x.q));const late=o&&o.status!=='calc';
+  const rows=added.map(p=>{const v=x.q[p.id]??'';const c=pr(x,p),ov=c!==num(p.price);const dop=x.addAt?.[p.id];return `<div class="row"><div class="t">${esc(p.name)}${dop?` <span class="pill st-work" style="font-size:11px">доп. ${dstr(dop).slice(0,5)}</span>`:''}<small style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><input class="pin${ov?' ov':''}" inputmode="decimal" data-bind="${path}.pr.${p.id}" data-num value="${esc(x.pr?.[p.id]??p.price)}" aria-label="Ціна">₴ / ${esc(p.unit)}${num(v)?' · <b style="color:var(--ink);font-weight:500">'+money(num(v)*c)+'</b>':''}</small></div><input class="qty${num(v)?' on':''}" id="q-${p.id}" inputmode="decimal" placeholder="0" data-bind="${path}.q.${p.id}" data-num value="${esc(v)}"><button class="del" data-rmw="${p.id}" aria-label="Прибрати">✕</button></div>`}).join('');
+  const open=R.addOpen||!added.length;
+  return `<div class="grp">${rows||'<div class="empty" style="padding:18px">Ще нічого не додано</div>'}</div>
+  <button class="btn s" style="margin-top:10px" data-act="addOpen">${open?'Сховати список':'＋ Додати роботу'}${late?' (доповнення)':''}</button>
+  ${open&&rest.length?`<div class="grp" style="margin-top:10px">${rest.map(p=>`<button class="row" data-addw="${p.id}"><div class="t">${esc(p.name)}<small>${money(p.price)} / ${esc(p.unit)}</small></div><span style="color:var(--blue);font-size:22px">＋</span></button>`).join('')}</div>`:''}`}
 function qtyRows(list,x,path,only){return list.filter(p=>!only||num(x.q?.[p.id])).map(p=>{const v=x.q?.[p.id]??'';const c=pr(x,p),ov=c!==num(p.price);return `<div class="row"><div class="t">${esc(p.name)}<small style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><input class="pin${ov?' ov':''}" inputmode="decimal" data-bind="${path}.pr.${p.id}" data-num value="${esc(x.pr?.[p.id]??p.price)}" aria-label="Ціна">₴ / ${esc(p.unit)}${num(v)?' · <b style="color:var(--ink);font-weight:500">'+money(num(v)*c)+'</b>':''}</small></div><input class="qty${num(v)?' on':''}" inputmode="decimal" placeholder="0" data-bind="${path}.q.${p.id}" data-num value="${esc(v)}"></div>`}).join('')||'<div class="empty">Порожньо</div>'}
 function objView(){const o=getObj();if(!o){R.view='list';return objList()}
   const segs=[['works','Роботи'],['cons','Розхідники'],['exp','Витрати'],['pay','Оплати'],['info','Клієнт']];
   let body='';
-  if(R.seg==='works')body=`<div class="hrow"><span class="sync">Кількість · ціну можна змінити для цього об'єкта</span><button class="act" data-act="onlyFilled">${R.onlyFilled?'Показати всі':'Тільки заповнені'}</button></div><div class="grp">${qtyRows(D.settings.works,o,'o',R.onlyFilled)}</div>
-   <div class="grp" style="margin-top:12px"><div class="row"><div class="t">Знижка, ₴</div><input class="qty" inputmode="decimal" placeholder="0" data-bind="o.disc" data-num value="${esc(o.disc??'')}"></div></div>`;
+  if(R.seg==='works')body=`<p class="note" style="margin:0 4px 8px">Кількість справа. Ціну під назвою можна змінити тільки для цього об'єкта.${o.status!=='calc'?' Нові позиції позначаються «доп.».':''}</p>${workBlock(D.settings.works,o,'o',o)}
+   <div class="sec">Знижка</div><div class="grp"><div class="row"><div class="t">Знижка, %<small>${discPct(o)?'−'+money(subT(o)*discPct(o)/100)+' від '+money(subT(o)):'на роботи й розхідники'}</small></div><input class="qty${discPct(o)?' on':''}" inputmode="decimal" placeholder="0" data-bind="o.discPct" data-num value="${esc(o.discPct??'')}"></div></div>`;
   else if(R.seg==='cons')body=`<p class="note" style="margin:0 0 8px">LED-стрічка, блоки живлення, люстри, кабель — окремо від робіт.</p>
    <div class="grp">${(o.cons||[]).map((c,i)=>`<div class="row"><div class="t"><input data-bind="o.cons.${i}.name" value="${esc(c.name)}" style="font-weight:500"><small style="display:flex;align-items:center;gap:4px"><input data-bind="o.cons.${i}.price" data-num inputmode="decimal" value="${esc(c.price)}" style="width:${Math.max(2,String(c.price).length)+1}ch;color:var(--mut);font-size:15px">₴ / ${esc(c.unit)} · ${money(num(c.qty)*num(c.price))}</small></div><input class="qty on" inputmode="decimal" data-bind="o.cons.${i}.qty" data-num value="${esc(c.qty)}"><button class="del" data-delcons="${i}" aria-label="Видалити">✕</button></div>`).join('')||'<div class="empty">Додайте розхідники з каталогу нижче</div>'}</div>
    <div class="sec">Додати з каталогу</div><div class="grp">${D.settings.cons.map(p=>`<button class="row" data-addcons="${p.id}"><div class="t">${esc(p.name)}<small>${money(p.price)} / ${esc(p.unit)}</small></div><span style="color:var(--blue);font-size:22px">＋</span></button>`).join('')}<button class="row" data-addcons="_"><div class="t" style="color:var(--blue)">Інша позиція…</div></button></div>`;
@@ -245,7 +252,7 @@ function objView(){const o=getObj();if(!o){R.view='list';return objList()}
    ${o.phone?`<div class="btns"><a class="btn s" style="text-align:center;line-height:50px;text-decoration:none" href="tel:${esc(o.phone.replace(/[^+\d]/g,''))}">Подзвонити ${esc(o.phone)}</a></div>`:''}
    <div class="btns">${o.status!=='calc'?'<button class="btn s" data-status="calc">Повернути в «Розрахунок»</button>':''}<button class="btn r" data-act="delObj">Видалити об'єкт</button></div>`;
   const w=worksSum(o),c=consSum(o),t=total(o),p=paySum(o),x=expSum(o);
-  const sum=`<div class="sum hero"><span>Роботи${area(o)?' · '+fmtQ(area(o))+' м²':''}</span><span>${money(w)}</span><span>Розхідники</span><span>${money(c)}</span>${num(o.disc)?`<span>Знижка</span><span>−${money(num(o.disc))}</span>`:''}
+  const sum=`<div class="sum hero"><span>Роботи${area(o)?' · '+fmtQ(area(o))+' м²':''}</span><span>${money(w)}</span><span>Розхідники</span><span>${money(c)}</span>${discAmt(o)?`<span>Знижка${discPct(o)?' '+fmtQ(discPct(o))+'%':''}</span><span style="color:var(--orange)">−${money(discAmt(o))}</span>`:''}
    <div class="big"><span style="color:var(--ink)">Клієнту</span><b>${money(t)}</b></div>${p?`<span>Оплачено</span><span>${money(p)}</span><span>Залишок</span><span style="color:${t-p>0?'var(--red)':'var(--green)'}">${money(t-p)}</span>`:''}
    ${o.status!=='calc'?`<span>Витрати</span><span>${money(x)}</span><span><b style="font-size:17px">Прибуток</b></span><span><b style="font-size:17px;color:${t-x>=0?'var(--green)':'var(--red)'}">${money(t-x)}</b></span>`:''}</div>`;
   const stBtn=o.status==='calc'?'<button class="btn o" data-status="work">Взяти в роботу</button>':o.status==='work'?'<button class="btn g" data-status="done">Завершити об\'єкт</button>':'';
@@ -260,8 +267,7 @@ function zpView(){const z=getZp();if(!z){R.view='list';return zpList()}
   return head(z.title||'Монтаж','list','<button class="cap" data-act="shareZp">Поділитись</button>')+`
   <div class="sum hero"><span>Роботи</span><span>${money(lineSum(D.settings.zp,z))}</span><span>Витратні</span><span>${money((z.extra||[]).reduce((s,x)=>s+num(x.amount),0))}</span><div class="big"><span style="color:var(--ink)">Загальна вартість робіт</span><b>${money(zpSum(z))}</b></div></div>
   <div class="in" style="margin-top:12px"><div class="row"><div class="t">Назва / адреса</div><input data-bind="z.title" value="${esc(z.title)}" placeholder="Монтаж"></div><div class="row"><div class="t">Дата</div><input type="date" data-bind="z.date" value="${esc(z.date)}"></div><div class="row"><div class="t">Виплачено</div><input type="checkbox" data-bind="z.paid" ${z.paid?'checked':''} style="width:auto;transform:scale(1.4)"></div></div>
-  <div class="hrow" style="margin-top:14px"><span class="sync">Роботи</span><button class="act" data-act="onlyFilled">${R.onlyFilled?'Показати всі':'Тільки заповнені'}</button></div>
-  <div class="grp">${qtyRows(D.settings.zp,z,'z',R.onlyFilled)}</div>
+  <div class="sec">Роботи</div>${workBlock(D.settings.zp,z,'z',null)}
   <div class="sec">Витратні матеріали (сума)</div><div class="grp">${(z.extra||[]).map((x,i)=>`<div class="row"><div class="t"><input data-bind="z.extra.${i}.name" value="${esc(x.name)}"></div><input class="qty${num(x.amount)?' on':''}" inputmode="decimal" placeholder="₴" data-bind="z.extra.${i}.amount" data-num value="${esc(x.amount)}"></div>`).join('')}<button class="row" data-act="addZpExtra"><div class="t" style="color:var(--blue)">＋ Додати рядок</div></button></div>
   <div class="btns"><button class="btn r" data-act="delZp">Видалити прорахунок</button></div>`}
 
@@ -300,11 +306,11 @@ function sheet(html){$('#sheet').innerHTML=`<div class="sheet" data-close="1"><d
 function estimateText(o){const L=[];L.push('Кошторис — натяжні стелі');if(o.client)L.push('Клієнт: '+o.client);if(o.addr)L.push('Адреса: '+o.addr);L.push('Дата: '+dstr(o.date||today()));L.push('');
   D.settings.works.forEach(p=>{const q=num(o.q?.[p.id]);if(q)L.push(`• ${p.name}: ${fmtQ(q)} ${p.unit} × ${money(pr(o,p))} = ${money(q*pr(o,p))}`)});L.push('Роботи разом: '+money(worksSum(o)));
   if((o.cons||[]).some(c=>num(c.qty))){L.push('');L.push('Розхідники:');o.cons.forEach(c=>{if(num(c.qty))L.push(`• ${c.name}: ${fmtQ(num(c.qty))} ${c.unit} × ${money(num(c.price))} = ${money(num(c.qty)*num(c.price))}`)});L.push('Розхідники разом: '+money(consSum(o)))}
-  if(num(o.disc))L.push('Знижка: −'+money(num(o.disc)));L.push('');L.push('ВСЬОГО: '+money(total(o)));const p=paySum(o);if(p){L.push('Оплачено: '+money(p));L.push('До сплати: '+money(total(o)-p))}return L.join('\n')}
+  if(discAmt(o)){L.push('Сума без знижки: '+money(subT(o)));L.push('Знижка'+(discPct(o)?' '+fmtQ(discPct(o))+'%':'')+': −'+money(discAmt(o)))}L.push('');L.push('ВСЬОГО: '+money(total(o)));const p=paySum(o);if(p){L.push('Оплачено: '+money(p));L.push('До сплати: '+money(total(o)-p))}return L.join('\n')}
 function zpText(z){const L=['ЗП монтажу — '+(z.title||'')+' ('+dstr(z.date)+')',''];D.settings.zp.forEach(p=>{const q=num(z.q?.[p.id]);if(q)L.push(`• ${p.name}: ${fmtQ(q)} ${p.unit} × ${money(pr(z,p))} = ${money(q*pr(z,p))}`)});(z.extra||[]).forEach(x=>{if(num(x.amount))L.push(`• ${x.name}: ${money(num(x.amount))}`)});L.push('');L.push('ЗАГАЛЬНА ВАРТІСТЬ РОБІТ: '+money(zpSum(z)));return L.join('\n')}
 // ===== document =====
 function docCanvas(o){const W=1240,PAD=80,S=W-PAD*2;const F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
-  const firm=D.settings.firm||{};const works=D.settings.works.filter(p=>num(o.q?.[p.id])).map(p=>[p.name,num(o.q[p.id]),p.unit,pr(o,p)]);
+  const firm=D.settings.firm||{};const works=D.settings.works.filter(p=>num(o.q?.[p.id])).map(p=>[p.name+(o.addAt?.[p.id]?' (доповнення)':''),num(o.q[p.id]),p.unit,pr(o,p)]);
   const cons=(o.cons||[]).filter(c=>num(c.qty)).map(c=>[c.name,num(c.qty),c.unit,num(c.price)]);
   const c=document.createElement('canvas'),x=c.getContext('2d');const mny=n=>money(n).replace(' ₴','')+' ₴';
   const wrap=(txt,w,font)=>{x.font=font;const out=[];let line='';for(const wd of String(txt).split(' ')){const tst=line?line+' '+wd:wd;if(x.measureText(tst).width>w&&line){out.push(line);line=wd}else line=tst}out.push(line);return out};
@@ -326,7 +332,7 @@ function docCanvas(o){const W=1240,PAD=80,S=W-PAD*2;const F='-apple-system,Blink
     y+=44;x.textAlign='right';x.fillStyle='#6b7280';x.font='26px '+F;x.fillText('Разом:',W-PAD-230,y);x.fillStyle='#111';x.font='700 28px '+F;x.fillText(mny(sum),W-PAD-10,y);x.textAlign='left';y+=70};
   if(works.length)table('Роботи',works,worksSum(o));if(cons.length)table('Матеріали та обладнання',cons,consSum(o));
   // total box
-  const bx=PAD+S*.42,bw=S*.58;let lines=[];if(num(o.disc))lines.push(['Знижка','−'+mny(num(o.disc))]);const p=paySum(o);if(p){lines.push(['Оплачено',mny(p)]);lines.push(['До сплати',mny(total(o)-p)])}
+  const bx=PAD+S*.42,bw=S*.58;let lines=[];if(discAmt(o)){lines.push(['Сума без знижки',mny(subT(o))]);lines.push(['Знижка'+(discPct(o)?' '+fmtQ(discPct(o))+'%':''),'−'+mny(discAmt(o))])}const p=paySum(o);if(p){lines.push(['Оплачено',mny(p)]);lines.push(['До сплати',mny(total(o)-p)])}
   const bh=120+lines.length*44;const g2=x.createLinearGradient(bx,0,bx+bw,0);g2.addColorStop(0,'#1d3a8a');g2.addColorStop(1,'#5e5ce6');x.fillStyle=g2;x.beginPath();x.roundRect(bx,y,bw,bh,22);x.fill();
   x.fillStyle='#fff';x.globalAlpha=.85;x.font='28px '+F;x.fillText('ВСЬОГО',bx+34,y+50);x.globalAlpha=1;x.font='700 52px '+F;x.textAlign='right';x.fillText(mny(total(o)),bx+bw-34,y+64);
   x.font='26px '+F;lines.forEach((l,i)=>{x.globalAlpha=.9;x.textAlign='left';x.fillText(l[0],bx+34,y+112+i*44);x.textAlign='right';x.fillText(l[1],bx+bw-34,y+112+i*44)});x.globalAlpha=1;x.textAlign='left';y+=bh+60;
@@ -354,11 +360,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(d.tab){R={...R,tab:d.tab,view:'list',id:null,onlyFilled:false}}
   else if(d.go){R.view='list';R.id=null;window._anim='anim-back'}
   else if(d.filter){R.filter=d.filter}
-  else if(d.open){R.view='one';R.id=d.open;R.seg='works';R.onlyFilled=false;window._anim='anim-in'}
+  else if(d.open){R.view='one';R.id=d.open;R.seg='works';R.onlyFilled=false;R.addOpen=false;window._anim='anim-in'}
   else if(d.openobj){R={...R,tab:'obj',view:'one',id:d.openobj,seg:'works'}}
   else if(d.seg){R.seg=d.seg}
   else if(d.set){R.set=d.set}
   else if(d.status){const o=getObj();o.status=d.status;if(d.status==='work'&&!o.workDate)o.workDate=today();if(d.status==='done')o.doneDate=today();if(d.status==='work')R.seg='exp';o.upd=now();touch()}
+  else if(d.addw){const x=R.tab==='zp'?getZp():getObj();x.q=x.q||{};x.q[d.addw]='';if(R.tab==='obj'&&x.status!=='calc'){x.addAt=x.addAt||{};x.addAt[d.addw]=today()}x.upd=now();R.addOpen=false;touch();render();const q=document.getElementById('q-'+d.addw);if(q){q.focus();q.scrollIntoView({block:'center'})}return}
+  else if(d.rmw){const x=R.tab==='zp'?getZp():getObj();if(!b._c){b._c=1;b.textContent='Так?';return}delete x.q[d.rmw];if(x.pr)delete x.pr[d.rmw];if(x.addAt)delete x.addAt[d.rmw];x.upd=now();touch()}
   else if(d.addcons){const o=getObj();o.cons=o.cons||[];if(d.addcons==='_')o.cons.push({name:'Позиція',unit:'шт',price:0,qty:1});else{const p=D.settings.cons.find(x=>x.id===d.addcons);const ex=o.cons.find(c=>c.pid===p.id);if(ex)ex.qty=num(ex.qty)+1;else o.cons.push({pid:p.id,name:p.name,unit:p.unit,price:p.price,qty:1})}o.upd=now();touch()}
   else if(d.delcons){const o=getObj();o.cons.splice(+d.delcons,1);o.upd=now();touch()}
   else if(d.delexp){const o=getObj();o.exp.splice(+d.delexp,1);o.upd=now();touch()}
@@ -370,6 +378,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
     else if(a==='newZp'){const z={id:uid(),upd:now(),date:today(),title:'',q:{},extra:D.settings.zpExtra.map(n=>({name:n,amount:''}))};D.zps.push(z);R.view='one';R.id=z.id;touch()}
     else if(a==='zpFromObj'){const o=getObj();const z={id:uid(),upd:now(),date:today(),title:(o.client||'')+(o.addr?' — '+o.addr:''),q:{},extra:D.settings.zpExtra.map(n=>({name:n,amount:''})),obj:o.id};const sq=D.settings.zp.find(p=>p.unit==='м²');if(sq&&area(o))z.q[sq.id]=String(area(o));D.zps.push(z);o.zpId=z.id;o.upd=now();R={...R,tab:'zp',view:'one',id:z.id};touch()}
     else if(a==='onlyFilled')R.onlyFilled=!R.onlyFilled;
+    else if(a==='addOpen')R.addOpen=!R.addOpen;
     else if(a==='addExp'){const o=getObj();(o.exp=o.exp||[]).push({date:today(),name:'',cat:D.settings.expCats[0],amount:''});o.upd=now();touch()}
     else if(a==='addPay'){const o=getObj();(o.pays=o.pays||[]).push({date:today(),amount:'',note:''});o.upd=now();touch()}
     else if(a==='addZpExtra'){const z=getZp();(z.extra=z.extra||[]).push({name:'',amount:''});z.upd=now();touch()}
