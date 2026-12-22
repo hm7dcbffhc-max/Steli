@@ -7,7 +7,7 @@
   },
   "install.cmd": {
    "url": "pc/install.cmd",
-   "sha": "332cb6e8be9556003c9fae2a94576b2983d73bb91f484bab92f35a88925c38e6"
+   "sha": "f0e958b64794bc317ab19cb634344dc72180be2a6aa6294bb8e14b6b13d127ca"
   },
   "run.cmd": {
    "url": "pc/run.cmd",
