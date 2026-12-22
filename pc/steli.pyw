@@ -311,7 +311,7 @@ STATIC = re.compile(r'(lib/)?[\w.-]+\.(js|png|ico|webmanifest)')
 def page():
     h = (APP / 'index.html').read_text('utf-8')
     s = secret_load()
-    env = {'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1)}
+    env = {'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'full': bool(STATE.get('full')), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1)}
     js = json.dumps(env, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     return h.replace('<title>', '<script>window.STELI=' + js + '</script><title>', 1).encode('utf-8')
 
@@ -485,6 +485,25 @@ class Api:
     @staticmethod
     def print(j):
         print_pages(j['pages'], CONF['printer'], CONF.get('copies', 1))
+
+    # вікно
+    @staticmethod
+    def win(j):
+        w, a = STATE['win'], j.get('a')
+        if w is None:
+            raise RuntimeError('Ця кнопка працює лише у вікні програми')
+        if a == 'min':
+            w.minimize()
+        elif a == 'close':
+            threading.Thread(target=w.destroy, daemon=True).start()
+        elif a == 'full':
+            STATE['full'] = CONF['full'] = not STATE.get('full')
+            conf_save()
+            w.toggle_fullscreen()
+            if not STATE['full']:
+                w.maximize()
+                look(w)
+        return {'full': bool(STATE.get('full'))}
 
     # PIN
     @staticmethod
@@ -707,7 +726,8 @@ def main():
             log(e)
     try:
         import webview
-        w = webview.create_window('Стелі', url, width=1400, height=880, min_size=(900, 620), maximized=True, background_color='#000000', text_select=True)
+        STATE['full'] = bool(CONF.get('full', True))
+        w = webview.create_window('Стелі', url, width=1400, height=880, min_size=(900, 620), fullscreen=STATE['full'], maximized=not STATE['full'], background_color='#0c0d0f', text_select=True)
         STATE['win'] = w
         w.events.closing += on_closing
         w.events.shown += lambda *a: look(w)
@@ -717,6 +737,7 @@ def main():
         # запасний шлях: те саме вікно через Edge
         log(traceback.format_exc())
         STATE['win'] = None
+        STATE['full'] = False
         e = edge()
         if not e:
             return message('Не вдалося відкрити вікно. Запусти install.cmd ще раз.\nПодробиці: %s' % (DATA / 'log.txt'))
