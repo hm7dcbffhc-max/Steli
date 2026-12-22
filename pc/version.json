@@ -1,0 +1,53 @@
+{
+ "ver": "2026-12-22-28",
+ "files": {
+  "steli.pyw": {
+   "url": "pc/steli.pyw",
+   "sha": "713a24759c2d5dfa096ee41f5ec0cf679bcee45a410a01c7a55514bb10cd3b6d"
+  },
+  "install.cmd": {
+   "url": "pc/install.cmd",
+   "sha": "332cb6e8be9556003c9fae2a94576b2983d73bb91f484bab92f35a88925c38e6"
+  },
+  "run.cmd": {
+   "url": "pc/run.cmd",
+   "sha": "1de3ac141b3c313794e1d83abc2a16e9d56342c92efa883f2aee6aef0dc913b0"
+  },
+  "app/index.html": {
+   "url": "index.html",
+   "sha": "3cc9b936039400c14a7e0d47f1cb2e4d9b6ab754caba1ff510a2a2d1e645245e"
+  },
+  "app/icon-192.png": {
+   "url": "icon-192.png",
+   "sha": "f53b26008eac2a58387082a8ba30d580f7799e16678b8a08466d4d7f67639824"
+  },
+  "app/icon-512.png": {
+   "url": "icon-512.png",
+   "sha": "276237dab6c0d909e08782fc59789d07587c91d4022ff100789381a4fccc4da2"
+  },
+  "app/manifest.webmanifest": {
+   "url": "manifest.webmanifest",
+   "sha": "2ad3c3a6e0b5595406da326efc79d697d6737d4417fd325a7625dd02191f1a18"
+  },
+  "app/print.ps1": {
+   "url": "pc/print.ps1",
+   "sha": "06dd2a5ffcf5346000628642efff813c54437b91c52cc0a413abed72031fd873"
+  },
+  "app/steli.ico": {
+   "url": "pc/steli.ico",
+   "sha": "5f5ef0715c47ab5f4ce6f869d6bf308a57cd0c523257a20044483bfc645aea56"
+  },
+  "app/lib/jspdf.umd.min.js": {
+   "url": "pc/lib/jspdf.umd.min.js",
+   "sha": "98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875"
+  },
+  "app/lib/pdf.min.js": {
+   "url": "pc/lib/pdf.min.js",
+   "sha": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c"
+  },
+  "app/lib/pdf.worker.min.js": {
+   "url": "pc/lib/pdf.worker.min.js",
+   "sha": "38cde5311957b86bc3669f93e7d2566de333a90055ed6635bef60d9bf00e96f2"
+  }
+ }
+}
