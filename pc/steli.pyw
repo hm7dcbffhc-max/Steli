@@ -146,6 +146,19 @@ def kv_set(k, v):
 BAD = re.compile(r'[<>:"|?*\x00-\x1f]')
 
 
+def free_name(folder, name):
+    """Вільна назва в папці: Креслення.pdf, Креслення (2).pdf..."""
+    p, i = Path(folder) / (name or 'Файл'), 2
+    while p.exists():
+        p, i = Path(folder) / ('%s (%d)%s' % (Path(name).stem, i, Path(name).suffix)), i + 1
+    return str(p)
+
+
+def show_file(d):
+    if WIN and d and Path(d).exists():
+        subprocess.Popen('explorer /select,"%s"' % d)
+
+
 def inside(rel):
     parts = [x for x in str(rel).replace('\\', '/').split('/') if x]
     if any(x in ('.', '..') or BAD.search(x) for x in parts):
@@ -357,7 +370,7 @@ STATIC = re.compile(r'(lib/)?[\w.-]+\.(js|png|ico|webmanifest)')
 def page():
     h = (APP / 'index.html').read_text('utf-8')
     s = secret_load()
-    env = {'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'full': bool(STATE.get('full')), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1)}
+    env = {'br': bool(STATE.get('browser')), 'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'full': bool(STATE.get('full')), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1)}
     js = json.dumps(env, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     return h.replace('<title>', '<script>window.STELI=' + js + '</script><title>', 1).encode('utf-8')
 
@@ -495,22 +508,24 @@ class Api:
     @staticmethod
     def save(q, body):
         name = BAD.sub('', q['n']).replace('/', '').replace('\\', '')
-        d = dialog('save', name)
+        d = free_name(root() / 'Збережене', name) if STATE.get('browser') else dialog('save', name)
         if not d:
             return {'v': False}
         if not Path(d).suffix:
             d += Path(name).suffix
         write_atomic(d, body)
-        CONF['save_dir'] = str(Path(d).parent)
-        conf_save()
         STATE['saved'] = d
+        if STATE.get('browser'):
+            # запасне вікно браузера: без діалогу, одразу показуємо файл у папці
+            show_file(d)
+        else:
+            CONF['save_dir'] = str(Path(d).parent)
+            conf_save()
         return {'v': True, 'name': Path(d).name}
 
     @staticmethod
     def show_saved(j):
-        d = STATE.get('saved')
-        if WIN and d and Path(d).exists():
-            subprocess.Popen('explorer /select,"%s"' % d)
+        show_file(STATE.get('saved'))
 
     @staticmethod
     def opened(j):
@@ -553,6 +568,12 @@ class Api:
                     ctypes.windll.user32.ShowWindow(ctypes.c_void_p(handle()), 3)
                 look(w)
         return {'full': bool(STATE.get('full'))}
+
+    @staticmethod
+    def ping(j):
+        STATE['seen'] = time.time()
+        STATE['bye'] = bool(j.get('bye'))
+        return {}
 
     # PIN
     @staticmethod
@@ -791,6 +812,7 @@ def main():
     if path:
         open_file(path)
     url = serve()
+    STATE['browser'] = '--browser' in args
     if '--server' in args:
         print(url, flush=True)
         while True:
@@ -818,11 +840,15 @@ def main():
         log(traceback.format_exc())
         STATE['win'] = None
         STATE['full'] = False
+        STATE['browser'] = True
         e = edge()
         if not e:
             return message('Не вдалося відкрити вікно. Постав Google Chrome або Microsoft Edge і запусти ще раз.\nПодробиці: %s' % (DATA / 'log.txt'))
+        STATE['seen'] = time.time()
         subprocess.run([str(e), '--app=' + url, '--no-first-run', '--start-maximized', '--user-data-dir=' + str(DATA / 'edge')])
-        time.sleep(1)
+        # Chrome міг віддати вікно вже запущеному процесу й одразу завершитися: чекаємо, поки сторінка подає сигнали
+        while time.time() - STATE['seen'] < (8 if STATE.get('bye') else 150):
+            time.sleep(1)
     (DATA / 'run.json').unlink(missing_ok=True)
 
 
