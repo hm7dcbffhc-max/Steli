@@ -1,21 +1,21 @@
 {
- "ver": "2026-12-23-32",
+ "ver": "2026-12-23-33",
  "files": {
   "steli.pyw": {
    "url": "pc/steli.pyw",
-   "sha": "64e2b290dce6e621c5709fc58ba149a761abc931f81c7afa9e80b7acf89a3609"
+   "sha": "f77206dc6e12ee0d9a5e9ebec3494e9ca102ab89bf395a9c7deabd6bd75ec686"
   },
   "install.cmd": {
    "url": "pc/install.cmd",
-   "sha": "6384bbff94303c12fe171a63e8b13552e5e43a5e21722d94352802bef01d7650"
+   "sha": "ef97e9698d22b346ee5a3b201af40982cf5c7798265504f4d9c9737c15f4a645"
   },
   "run.cmd": {
    "url": "pc/run.cmd",
-   "sha": "1de3ac141b3c313794e1d83abc2a16e9d56342c92efa883f2aee6aef0dc913b0"
+   "sha": "db99292f1be97db6731a410597a831dcb8ae76f1057f673657a057128c89c473"
   },
   "app/index.html": {
    "url": "index.html",
-   "sha": "d80a8fd127f1ed5adef471086f07f444116a49fcf6d3fec586a4e2f54ebb3667"
+   "sha": "d576a8db02367280a07f260287f8d00f0ecca280e39fdc5b268966adcb80a200"
   },
   "app/icon-192.png": {
    "url": "icon-192.png",

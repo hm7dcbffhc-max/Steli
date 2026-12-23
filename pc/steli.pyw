@@ -221,7 +221,10 @@ def dialog_show(kind, name):
         if not r:
             return None
         return r if isinstance(r, str) else r[0]
-    import tkinter
+    try:
+        import tkinter
+    except ImportError:
+        return dialog_ps(kind, name)
     from tkinter import filedialog
     t = tkinter.Tk()
     t.withdraw()
@@ -232,6 +235,23 @@ def dialog_show(kind, name):
         return filedialog.asksaveasfilename(parent=t, initialfile=name, defaultextension=Path(name).suffix) or None
     finally:
         t.destroy()
+
+
+def dialog_ps(kind, name):
+    """Системне вікно вибору без tkinter: для збірки з вкладеним Python."""
+    ps = ("Add-Type -AssemblyName System.Windows.Forms;[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+          "$f=New-Object Windows.Forms.Form -Property @{TopMost=$true;ShowInTaskbar=$false;Opacity=0};$f.Show();$f.Activate();"
+          "if($env:ST_KIND -eq 'folder'){$d=New-Object Windows.Forms.FolderBrowserDialog;$d.SelectedPath=$env:ST_DIR}"
+          "else{$d=New-Object Windows.Forms.SaveFileDialog;$d.FileName=$env:ST_NAME;$d.InitialDirectory=$env:ST_DIR;"
+          "$x=[IO.Path]::GetExtension($env:ST_NAME);$d.Filter='*'+$x+'|*'+$x+'|*.*|*.*'}"
+          "if($d.ShowDialog($f) -eq 'OK'){if($env:ST_KIND -eq 'folder'){$d.SelectedPath}else{$d.FileName}};$f.Close()")
+    d = str(root()) if kind == 'folder' else (CONF.get('save_dir') or str(documents()))
+    env = {**os.environ, 'ST_KIND': kind, 'ST_NAME': name, 'ST_DIR': d if os.path.isdir(d) else ''}
+    r = subprocess.run(['powershell', '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-Command', ps], env=env, capture_output=True, creationflags=NOWIN)
+    if r.returncode:
+        log('dialog: ' + r.stderr.decode('utf-8', 'replace'))
+        raise RuntimeError('Не вдалося відкрити вікно вибору')
+    return r.stdout.decode('utf-8', 'replace').strip().lstrip('\ufeff') or None
 
 
 # ---------- друк ----------
@@ -273,7 +293,10 @@ def http_get(url, timeout=20):
         # на старих Windows у системі бракує нових кореневих сертифікатів: беремо набір, що йде з pip
         if not isinstance(e.reason, ssl.SSLCertVerificationError):
             raise
-        from pip._vendor import certifi
+        try:
+            import certifi
+        except ImportError:
+            from pip._vendor import certifi
         with urllib.request.urlopen(q, timeout=timeout, context=ssl.create_default_context(cafile=certifi.where())) as r:
             return r.read()
 
@@ -747,7 +770,7 @@ def install():
     ctypes.windll.shell32.SHChangeNotify(0x08000000, 0, None, None)
     if sys.getwindowsversion().major < 10:
         L = need()
-        if L:
+        if L and not edge():
             import webbrowser
             message('На цьому комп\'ютері ще бракує:\n\n' + '\n'.join('• ' + n for n, _ in L) + '\n\nЗараз відкриються сторінки завантаження. Встанови, перезавантаж ПК і запусти install.cmd ще раз.')
             for _, u in L:
@@ -778,6 +801,10 @@ def main():
         except Exception as e:
             log(e)
     try:
+        if WIN and sys.getwindowsversion().major < 10:
+            L = need()
+            if L:
+                raise RuntimeError('Без ' + ', '.join(n for n, _ in L) + ' відкриваю у вікні браузера')
         import webview
         STATE['full'] = bool(CONF.get('full', True))
         w = webview.create_window('Стелі', url, width=1400, height=880, min_size=(900, 620), fullscreen=STATE['full'], maximized=not STATE['full'], background_color='#0c0d0f', text_select=True)
@@ -793,7 +820,7 @@ def main():
         STATE['full'] = False
         e = edge()
         if not e:
-            return message('Не вдалося відкрити вікно. Запусти install.cmd ще раз.\nПодробиці: %s' % (DATA / 'log.txt'))
+            return message('Не вдалося відкрити вікно. Постав Google Chrome або Microsoft Edge і запусти ще раз.\nПодробиці: %s' % (DATA / 'log.txt'))
         subprocess.run([str(e), '--app=' + url, '--no-first-run', '--start-maximized', '--user-data-dir=' + str(DATA / 'edge')])
         time.sleep(1)
     (DATA / 'run.json').unlink(missing_ok=True)

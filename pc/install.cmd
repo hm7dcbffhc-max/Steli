@@ -8,6 +8,7 @@ ver | find " 6.2." >nul && goto oldwin
 ver | find " 6.3." >nul && set "OLD=1"
 if defined OLD set "MODS=pywebview==4.4.1 pythonnet==3.0.5"
 set "PY="
+if exist "python\python.exe" goto inner
 where py >nul 2>nul && set "PY=py -3"
 if not defined PY where python >nul 2>nul && set "PY=python"
 if not defined PY goto nopy
@@ -23,6 +24,9 @@ if errorlevel 1 goto fail
 if errorlevel 3 exit /b 3
 call run.cmd
 exit /b 0
+:inner
+set "PY=python\python.exe"
+goto ready
 :nopy
 if defined OLD goto nopyold
 echo Python is not installed. Install it from python.org and run this file again.
