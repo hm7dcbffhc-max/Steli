@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Стелі: програма для Windows. Вікно Edge WebView2, файли застосунку на диску, дані з GitHub."""
-import base64, ctypes, hashlib, hmac, json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, time
+import base64, ctypes, hashlib, hmac, json, os, re, secrets, shutil, ssl, subprocess, sys, tempfile, threading, time
 import traceback, urllib.request, urllib.error, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -166,11 +166,26 @@ def file_error(e):
 
 
 # ---------- діалоги ----------
+def form():
+    """Вікно WinForms. У pywebview 4.x (Windows 8.1) поля native ще немає."""
+    w = STATE['win']
+    if not WIN or w is None:
+        return None
+    n = getattr(w, 'native', None)
+    if n is not None:
+        return n
+    try:
+        from webview.platforms.winforms import BrowserView
+        return BrowserView.instances.get(w.uid)
+    except Exception as e:
+        log(e)
+        return None
+
+
 def on_ui(fn):
     """Виконати у потоці вікна: системні діалоги Windows працюють лише там."""
-    w = STATE['win']
-    form = getattr(w, 'native', None) if WIN and w is not None else None
-    if form is None:
+    f = form()
+    if f is None:
         return fn()
     from System import Func, Type
     box = {}
@@ -180,7 +195,7 @@ def on_ui(fn):
             box['v'] = fn()
         except Exception as e:
             box['e'] = e
-    form.Invoke(Func[Type](go))
+    f.Invoke(Func[Type](go))
     if 'e' in box:
         raise box['e']
     return box.get('v')
@@ -251,8 +266,16 @@ def print_pages(pages, printer, copies):
 # ---------- оновлення ----------
 def http_get(url, timeout=20):
     q = urllib.request.Request(url, headers={'User-Agent': 'Steli-PC', 'Cache-Control': 'no-cache'})
-    with urllib.request.urlopen(q, timeout=timeout) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(q, timeout=timeout) as r:
+            return r.read()
+    except urllib.error.URLError as e:
+        # на старих Windows у системі бракує нових кореневих сертифікатів: беремо набір, що йде з pip
+        if not isinstance(e.reason, ssl.SSLCertVerificationError):
+            raise
+        from pip._vendor import certifi
+        with urllib.request.urlopen(q, timeout=timeout, context=ssl.create_default_context(cafile=certifi.where())) as r:
+            return r.read()
 
 
 def version():
@@ -501,7 +524,10 @@ class Api:
             conf_save()
             w.toggle_fullscreen()
             if not STATE['full']:
-                w.maximize()
+                if hasattr(w, 'maximize'):
+                    w.maximize()
+                elif handle():
+                    ctypes.windll.user32.ShowWindow(ctypes.c_void_p(handle()), 3)
                 look(w)
         return {'full': bool(STATE.get('full'))}
 
@@ -576,7 +602,7 @@ def restart():
 
 def handle():
     try:
-        return int(STATE['win'].native.Handle.ToInt64())
+        return int(form().Handle.ToInt64())
     except Exception:
         return 0
 
@@ -680,6 +706,25 @@ def serve():
     return 'http://127.0.0.1:%d/' % STATE['port']
 
 
+def need():
+    """Чого бракує на старій Windows: [(назва, посилання)]."""
+    import winreg
+
+    def reg(root, key, name):
+        try:
+            with winreg.OpenKey(root, key) as k:
+                return winreg.QueryValueEx(k, name)[0]
+        except OSError:
+            return None
+    L = []
+    if int(reg(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full', 'Release') or 0) < 461808:
+        L.append(('.NET Framework 4.8', 'https://dotnet.microsoft.com/download/dotnet-framework/net48'))
+    c = r'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+    if not any(reg(h, k + c, 'pv') for h, k in ((winreg.HKEY_LOCAL_MACHINE, 'SOFTWARE\\WOW6432Node\\'), (winreg.HKEY_LOCAL_MACHINE, 'SOFTWARE\\'), (winreg.HKEY_CURRENT_USER, 'Software\\'))):
+        L.append(('Microsoft Edge WebView2 Runtime', 'https://go.microsoft.com/fwlink/p/?LinkId=2124703'))
+    return L
+
+
 def install():
     """Ярлики та відкриття файлів .stelo подвійним кліком."""
     exe = Path(sys.executable)
@@ -700,12 +745,20 @@ def install():
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
             winreg.SetValueEx(k, '', 0, winreg.REG_SZ, val)
     ctypes.windll.shell32.SHChangeNotify(0x08000000, 0, None, None)
+    if sys.getwindowsversion().major < 10:
+        L = need()
+        if L:
+            import webbrowser
+            message('На цьому комп\'ютері ще бракує:\n\n' + '\n'.join('• ' + n for n, _ in L) + '\n\nЗараз відкриються сторінки завантаження. Встанови, перезавантаж ПК і запусти install.cmd ще раз.')
+            for _, u in L:
+                webbrowser.open(u)
+            return 3
 
 
 def main():
     args = sys.argv[1:]
     if '--install' in args:
-        return install()
+        return sys.exit(install() or 0)
     if '--wait' in args:
         time.sleep(1.5)
     path = next((a for a in args if not a.startswith('--')), None)
