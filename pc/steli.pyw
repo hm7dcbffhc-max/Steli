@@ -343,6 +343,9 @@ def upd_run():
         if rel.endswith('.pyw'):
             compile(b, rel, 'exec')
         new[dst] = b
+    if not new:
+        return {'ver': j['ver'], 'count': 0, 'restart': False}
+    was = version()
     bak = DATA / 'previous'
     shutil.rmtree(bak, ignore_errors=True)
     done = []
@@ -359,7 +362,47 @@ def upd_run():
             if old.exists():
                 shutil.copy2(old, dst)
         raise
+    write_atomic(bak / 'ver.json', json.dumps({'ver': was, 'files': [p.relative_to(BASE).as_posix() for p in new]}).encode())
+    # поки сторінка не відповість, що запустилась, нова версія вважається неперевіреною
+    write_atomic(DATA / 'updated.json', json.dumps({'ver': j['ver'], 'tries': 0}).encode())
+    CONF.pop('skip', None)
+    conf_save()
     return {'ver': j['ver'], 'count': len(new), 'restart': any(p.suffix == '.pyw' for p in new)}
+
+
+def prev_ver():
+    return read_json(DATA / 'previous' / 'ver.json', {}).get('ver', '')
+
+
+def upd_back():
+    """Повернути файли, що були до останнього оновлення."""
+    bak = DATA / 'previous'
+    j = read_json(bak / 'ver.json', None)
+    if not j:
+        raise RuntimeError('Попередньої версії немає')
+    skip = version()
+    for rel in j['files']:
+        dst = (BASE / rel).resolve()
+        if BASE in dst.parents and (bak / rel).exists():
+            write_atomic(dst, (bak / rel).read_bytes())
+    CONF['skip'] = skip
+    conf_save()
+    shutil.rmtree(bak, ignore_errors=True)
+    (DATA / 'updated.json').unlink(missing_ok=True)
+    log('Повернуто версію %s замість %s' % (j['ver'], skip))
+
+
+def upd_guard():
+    """Двічі не запустилась після оновлення: повертаємо попередню версію."""
+    j = read_json(DATA / 'updated.json', None)
+    if not j:
+        return False
+    if j.get('tries', 0) >= 2 and prev_ver():
+        upd_back()
+        return True
+    j['tries'] = j.get('tries', 0) + 1
+    write_atomic(DATA / 'updated.json', json.dumps(j).encode())
+    return False
 
 
 # ---------- сервер для вікна ----------
@@ -370,7 +413,7 @@ STATIC = re.compile(r'(lib/)?[\w.-]+\.(js|png|ico|webmanifest)')
 def page():
     h = (APP / 'index.html').read_text('utf-8')
     s = secret_load()
-    env = {'br': bool(STATE.get('browser')), 'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'full': bool(STATE.get('full')), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1)}
+    env = {'br': bool(STATE.get('browser')), 'key': KEY, 'kv': kv_all(), 'pin': bool(s.get('key') and s.get('pin')), 'dir': str(root()), 'full': bool(STATE.get('full')), 'printer': CONF.get('printer', ''), 'copies': CONF.get('copies', 1), 'prev': prev_ver()}
     js = json.dumps(env, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
     return h.replace('<title>', '<script>window.STELI=' + js + '</script><title>', 1).encode('utf-8')
 
@@ -613,11 +656,20 @@ class Api:
     def upd_check(j):
         v = upd_check()
         old = any(not (BASE / r).exists() or sha((BASE / r).read_bytes()) != f['sha'] for r, f in v['files'].items())
-        return {'v': v['ver'], 'new': old and v['ver'] >= version()}
+        return {'v': v['ver'], 'new': old and v['ver'] >= version() and (bool(j.get('say')) or v['ver'] != CONF.get('skip'))}
 
     @staticmethod
     def upd_run(j):
         return {'v': upd_run()}
+
+    @staticmethod
+    def upd_ok(j):
+        (DATA / 'updated.json').unlink(missing_ok=True)
+
+    @staticmethod
+    def upd_back(j):
+        upd_back()
+        threading.Thread(target=restart, daemon=True).start()
 
     @staticmethod
     def restart(j):
@@ -808,6 +860,9 @@ def main():
     path = next((a for a in args if not a.startswith('--')), None)
     path = os.path.abspath(path) if path else None
     if second_run(path):
+        return
+    if upd_guard():
+        subprocess.Popen([sys.executable, str(BASE / 'steli.pyw')] + args, cwd=str(BASE), creationflags=NOWIN)
         return
     if path:
         open_file(path)
