@@ -1,5 +1,5 @@
 {
- "ver": "2026-12-27-37",
+ "ver": "2026-12-27-38",
  "files": {
   "steli.pyw": {
    "url": "pc/steli.pyw",
@@ -15,7 +15,7 @@
   },
   "app/index.html": {
    "url": "index.html",
-   "sha": "4bd8abfdf6b7783e6205d41b37060edd63c4828a278cdaebbf5737028ca76ec9"
+   "sha": "d6a871d8489949c94bb64d02d776404b7785277ba553121567d72d4f59a9f9ec"
   },
   "app/icon-192.png": {
    "url": "icon-192.png",
