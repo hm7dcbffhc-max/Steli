@@ -17,9 +17,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Зібрати каталог
         run: |
+          set -o pipefail
           mkdir -p /tmp/cat && cd /tmp/cat
           curl -sfL -o old.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/catalog/led.json" || true
-          python3 "$GITHUB_WORKSPACE/.github/led.py" old.json led.json
+          python3 "$GITHUB_WORKSPACE/.github/led.py" old.json led.json 2>&1 | tee log.txt
           python3 - <<'PY'
           import json
           try: a=len(json.load(open('old.json'))['items'])
@@ -33,3 +34,10 @@ jobs:
           git init -q -b catalog && git add led.json
           git -c user.name=steli-bot -c user.email=steli-bot@users.noreply.github.com commit -qm "Ціни 5watt $(date -u +%F)"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" catalog
+      - name: Записати, чому не вийшло
+        if: failure()
+        run: |
+          mkdir -p /tmp/cat/bad && cd /tmp/cat/bad && (date -u; tail -40 ../log.txt) > log.txt
+          git init -q -b catalog-log && git add log.txt
+          git -c user.name=steli-bot -c user.email=steli-bot@users.noreply.github.com commit -qm "Помилка $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" catalog-log

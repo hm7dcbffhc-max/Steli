@@ -10,6 +10,7 @@ import urllib.request
 BASE = 'https://5watt.ua/uk/'
 CATS = [('s', 24, 'svitlodiodna-strichka-24v-189'), ('s', 12, 'svitlodiodna-strichka-12v-188'),
         ('p', 24, 'bloky-zhyvlennya-24v-204'), ('p', 12, 'bloky-zhyvlennya-12v-203')]
+DV = 2  # версія розбору сторінки товару; збільшити, щоб перечитати всі
 BRANDS = ['COLORS', 'Mi-Light', 'Rishang', 'B-LED', 'BIOM', 'OEM', 'Mean Well', 'Kanlux', 'LEDVANCE', 'JLFK', 'E.NEXT', 'JINBO']
 
 
@@ -43,7 +44,7 @@ def cards(s):
 
 def attrs(s):
     out = {}
-    for row in re.split(r'<div class="fivewatt-attribute-row">', s)[1:]:
+    for row in re.split(r'<div class="fivewatt-attribute-row"[^>]*>', s)[1:]:
         n = re.search(r'fivewatt-attribute-name">(.*?)</div>', row, re.S)
         v = re.search(r'fivewatt-attribute-(?:selection|value)[^>]*>(.*?)</div>', row, re.S)
         if n and v:
@@ -51,9 +52,10 @@ def attrs(s):
     return out
 
 
-def watts(t):
-    L = [float(x.replace(',', '.')) for x in re.findall(r'(\d+(?:[.,]\d+)?)\s*(?:W|Вт)(?![\w])', t)]
-    return next((x for x in L if x >= 2), 0)
+def watts(t, top=5000):
+    t = re.sub(r'(\d+(?:[.,]\d+)?)\s*\+\s*(\d+(?:[.,]\d+)?)\s*W', lambda m: '%gW' % (num(m[1]) + num(m[2])), t)
+    L = [float(x.replace(',', '.')) for x in re.findall(r'(?<![-\d.,])(\d+(?:[.,]\d+)?)\s*(?:W|Вт)(?![\w])', t)]
+    return next((x for x in L if 2 <= x <= top), 0)
 
 
 def light(t):
@@ -96,26 +98,27 @@ def main(prev, dst):
             if pid in items or not re.search(r'стрічк|срічк|лента|блок|HDR', name, re.I):
                 continue
             o = old.get(pid, {})
-            x = {'i': pid, 'k': kind, 'v': volt, 'n': name, 'p': price, 's': stock, 'u': url.replace(BASE, ''), 'd': o.get('d', 0)}
+            top = 45 if kind == 's' else 5000
+            x = {'i': pid, 'k': kind, 'v': volt, 'n': name, 'p': price, 's': stock, 'u': url.replace(BASE, ''), 'd': DV if o.get('d') == DV else 0}
             x['b'] = next((b for b in BRANDS if b.lower().replace('-', '') in name.lower().replace('-', '')), 'Інші')
             for f in ('w', 'r', 'ip', 'l'):
-                if o.get('d') and f in o:
+                if o.get('d') == DV and f in o:
                     x[f] = o[f]
             if stock and not x['d'] and details < 500:
                 details += 1
                 s = get(url)
                 a = attrs(s)
                 w = next((v for n, v in a.items() if 'отужність' in n), '')
-                x['w'] = watts(w + ' ' + ('W' if re.fullmatch(r'[\d.,]+', w) else '')) or (watts(name) if watts(name) else 0)
+                x['w'] = watts(w + (' W' if re.fullmatch(r'[\d.,]+', w) else '')) or watts(name, top)
                 r = re.search(r'Одиниця замовлення\s*(\d+(?:[.,]\d+)?)\s*м(?!\w)', text(re.sub(r'<script.*?</script>', '', s, flags=re.S)))
                 if r and kind == 's':
                     x['r'] = num(r[1])
                 ip = re.search(r'IP\s?-?(\d\d)', name) or next((m for v in a.values() for m in [re.search(r'IP\s?(\d\d)', v)] if m), None)
                 x['ip'] = int(ip[1]) if ip else (0 if kind == 'p' else 65 if re.search(r'(?<!не)герметичн', name, re.I) else 20)
                 x['l'] = light(name) or light(a.get('Температура світла', '')) or light(a.get('Колір світла', '') or a.get('Колір світіння', ''))
-                x['d'] = 1
+                x['d'] = DV
             if not x['d']:
-                x['w'] = watts(name)
+                x['w'] = watts(name, top)
                 ip = re.search(r'IP\s?-?(\d\d)', name)
                 x['ip'] = int(ip[1]) if ip else (0 if kind == 'p' else 65 if re.search(r'(?<!не)герметичн', name, re.I) else 20)
                 x['l'] = light(name)
