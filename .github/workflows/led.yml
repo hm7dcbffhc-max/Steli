@@ -1,0 +1,35 @@
+name: Ціни 5watt
+on:
+  schedule:
+    - cron: '17 3,12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/**']
+permissions:
+  contents: write
+concurrency: led
+jobs:
+  led:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Зібрати каталог
+        run: |
+          mkdir -p /tmp/cat && cd /tmp/cat
+          curl -sfL -o old.json "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/catalog/led.json" || true
+          python3 "$GITHUB_WORKSPACE/.github/led.py" old.json led.json
+          python3 - <<'PY'
+          import json
+          try: a=len(json.load(open('old.json'))['items'])
+          except Exception: a=0
+          b=len(json.load(open('led.json'))['items'])
+          assert b>=a*0.6, 'Каталог раптово зменшився: %d -> %d'%(a,b)
+          PY
+      - name: Зберегти в гілку catalog
+        run: |
+          cd /tmp/cat && mkdir out && cp led.json out/ && cd out
+          git init -q -b catalog && git add led.json
+          git -c user.name=steli-bot -c user.email=steli-bot@users.noreply.github.com commit -qm "Ціни 5watt $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" catalog
